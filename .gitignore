@@ -1,0 +1,19 @@
+# Rust build artifacts (desktop wrapper)
+desktop/target/
+
+# Personal portable songbook saves & local cache
+barforge-data.json
+barforge-data.bak.json
+*.tmp
+.barforge-cache/
+
+# Firebase local deploy cache
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+
+# Dependencies & OS clutter
+node_modules/
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,112 @@
+# BarForge Studio
+
+**All-in-one offline lyric workbench, phonetic rhyme studio, and portable Windows desktop app.**
+
+Built by **[n8s.com.au](https://n8s.com.au)**.
+
+---
+
+## Features
+
+- **Full Song Sheet Canvas** — Write Verse, Pre-Chorus, Hook, Chorus, Bridge, Outro, or custom sections stacked on one page or in Single Focus mode, with drag-free reorder, collapse, duplicate, and quick-add controls.
+- **Live Syllable Counter & Cadence Meter** — Every bar displays its bar number, live syllable count, and target-syllable cadence highlighting. Click any word to inspect syllables or **Shift+Click** (or use **Tune syl**) to override how you pronounce bent words and slang across all your songs.
+- **105,412-Word Offline Phonetic Rhyme Studio** — Instant **Perfect**, **Near**, **Family**, **Phrases**, and **Starts With** (alliteration) matches filtered by syllable count (`All`, `1`, `2`, `3`, `4+`), plus live end-rhyme and internal-rhyme color highlighting right inside the editor.
+- **Songwriter Thesaurus & Mood Packs** — Vivid swaps, imagery/metaphors, contrasts, and themed songwriting mood packs with syllable counts on every chip.
+- **Word Bank, Scratchpad & Draft Snapshots** — Save favorite rhymes per song, jot down stray bars in the scratchpad, and capture point-in-time song drafts you can restore anytime.
+- **Analyze Dashboard** — Per-section rhyme schemes, pocket consistency meters, vocabulary richness, top repeated motifs, and estimated runtime at your song's BPM.
+- **Built-in Web Audio BPM Metronome** — Adjustable 40–220 BPM click track with **Tap Tempo** and visual beat indicator.
+- **Light & Dark Studio Themes** — Clean paper-and-ink light mode and low-glare dark studio mode, plus print-ready lyric sheets and `.txt`, `.md`, and `.json` Songbook export/import.
+
+---
+
+## Quick Start
+
+### Option 1: Portable Windows App (`BarForge-Studio.exe`)
+
+1. Download **`dist/BarForge-Studio.exe`** (~1.56 MB — single standalone executable, no installer or extra DLLs required).
+2. Place it anywhere you like — your Desktop, a USB drive, or a synced folder (OneDrive / Dropbox / Google Drive) — and double-click to run.
+
+**How Portable Saving Works on Any Computer:**
+- BarForge Studio automatically saves your entire Songbook (songs, drafts, word banks, BPMs, keys, syllable overrides, and theme) to **`barforge-data.json`** in the **same folder as `BarForge-Studio.exe`**, using atomic writes and a `barforge-data.bak.json` safety backup.
+- Copy the folder (or keep it on a USB drive / cloud folder) and open `BarForge-Studio.exe` on any Windows 10/11 PC — all your songs come with you.
+- If the `.exe` is placed in a read-only folder (such as `C:\Program Files`), it automatically falls back to `%APPDATA%\BarForge Studio\barforge-data.json`.
+- Click **Songbook → Open Save Folder** anytime to view your save file.
+
+> **Requirement:** Windows 10 or Windows 11 with Microsoft Edge WebView2 Runtime (pre-installed on all Windows 11 and modern Windows 10 systems).
+
+### Option 2: Standalone Offline Web App (`barforge-studio.html`)
+
+Open **`barforge-studio.html`** directly in any modern browser (desktop or mobile) — no server or internet connection required. Songs save locally in browser storage (`localStorage`), with `.json` backup/import available in the **Songbook** menu.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl + K` | Focus Rhyme Studio search |
+| `Ctrl + Shift + E` | Open Full Lyrics & Export dialog |
+| `Alt + M` | Toggle BPM Metronome |
+| `Alt + H` | Cycle rhyme highlighting (`End` → `All` → `Off`) |
+| `Shift + Click` on a word chip | Customize syllable count for that word |
+
+---
+
+## Building from Source
+
+### Prerequisites
+- **Web / Offline HTML bundle:** [Node.js](https://nodejs.org/) (v18+)
+- **Windows `.exe` desktop wrapper:** [Rust toolchain](https://rustup.rs/) (`x86_64-pc-windows-msvc`) + Visual Studio C++ Build Tools (with Windows SDK)
+
+### Rebuild Offline HTML Only
+```bash
+node build.js
+```
+This compiles `src/index.html`, `src/styles.css`, `src/app.js`, and `dict-extract.js` into `barforge-studio.html`.
+
+### Rebuild HTML + Standalone Portable `BarForge-Studio.exe`
+```powershell
+.\build-exe.ps1
+```
+This rebuilds `barforge-studio.html`, syncs `public/index.html`, compiles the Rust desktop wrapper in `desktop/` (with static CRT `+crt-static`, LTO, gzip-compressed embedded HTML, custom icon, and Windows metadata), and outputs **`dist/BarForge-Studio.exe`**.
+
+### Deploy Web Version to Firebase Hosting
+```powershell
+.\deploy-barforge.ps1
+```
+
+---
+
+## Project Structure
+
+```text
+barforge-studio/
+├── src/
+│   ├── index.html          # App markup template
+│   ├── styles.css          # Studio light/dark themes, responsive & print CSS
+│   └── app.js              # Phonetic engine, syllable counter, UI & desktop storage bridge
+├── desktop/
+│   ├── .cargo/config.toml  # Static CRT (+crt-static) for zero extra DLL dependencies
+│   ├── assets/             # Generated BarForge Studio Windows icon assets
+│   ├── src/main.rs         # Native tao/wry WebView2 shell & portable barforge-data.json storage
+│   ├── build.rs            # Embeds gzipped HTML, icon & Windows PE metadata
+│   ├── gen-icon.js         # Generates multi-size icon.ico & 64x64 RGBA window icon
+│   ├── Cargo.toml
+│   └── Cargo.lock
+├── dist/
+│   └── BarForge-Studio.exe # Pre-built standalone portable Windows executable
+├── public/
+│   └── index.html          # Firebase Hosting bundle
+├── barforge-studio.html    # Self-contained offline HTML build
+├── dict-extract.js         # Embedded 105,412-word Flite phonetic rhyme dictionary
+├── build.js                # Builds barforge-studio.html from src/
+├── build-exe.ps1           # One-command build for HTML + dist/BarForge-Studio.exe
+└── deploy-barforge.ps1     # Firebase Hosting deployment script
+```
+
+---
+
+## Credits & Licenses
+
+- **Built by:** [n8s.com.au](https://n8s.com.au)
+- **Offline Phonetic Dictionary:** Powered by the embedded CMU/Flite phonetic dictionary (105,412 words). Full third-party dictionary notices and licenses are included inside the app under **Songbook → Dictionary credits & licenses**.

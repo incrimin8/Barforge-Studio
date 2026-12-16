@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17201e">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'self'">
+<title>BarForge Studio · VersePerfect Lyric Workbench</title>
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="frame top">
+    <div class="brand-group">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span>BarForge</span>
+        <span class="brand-badge">STUDIO</span>
+      </div>
+    </div>
+
+    <div class="metro-bar" aria-label="BPM Metronome">
+      <button id="metroPlay" class="metro-play" type="button" title="Toggle metronome (Alt+M)" aria-pressed="false" aria-label="Play metronome">
+        <span data-icon="play"></span>
+      </button>
+      <div class="metro-bpm">
+        <input id="bpmInput" type="number" min="40" max="220" value="92" aria-label="Tempo BPM">
+        <span class="metro-unit">BPM</span>
+      </div>
+      <button id="metroTap" class="metro-tap" type="button" title="Tap tempo">Tap</button>
+      <div class="metro-dots" id="metroDots" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button id="themeBtn" class="headbtn icon-only" type="button" title="Toggle dark/light studio theme" aria-label="Toggle theme">
+        <span data-icon="moon"></span>
+      </button>
+      <button id="exportBtn" class="headbtn" type="button" title="Full lyrics, copy & export (Ctrl+Shift+E)">
+        <span data-icon="export"></span><span class="hide-sm">Export</span>
+      </button>
+      <button id="library" class="headbtn" type="button">
+        <span data-icon="book"></span><span class="hide-sm">Songbook</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="frame hero">
+    <div class="hero-main">
+      <div class="eyebrow">TOTZY / WRITING ROOM · ALL-IN-ONE LYRIC STUDIO · BUILT BY <a class="eyebrow-link" href="https://n8s.com.au" target="_blank" rel="noopener noreferrer" data-external="https://n8s.com.au">N8S.COM.AU</a></div>
+      <div class="titleRow">
+        <h1 id="title"></h1>
+        <button class="editTitle" id="rename" type="button" aria-label="Rename song" title="Rename song"><span data-icon="edit"></span></button>
+      </div>
+      <div class="meta">
+        <i class="dot" id="saveDot"></i>
+        <span id="status" role="status"></span>
+        <span class="div"></span>
+        <span id="songmeta"></span>
+      </div>
+    </div>
+
+    <div class="hero-controls">
+      <label class="ctrl-pill" title="Musical key">
+        <span class="ctrl-lbl">Key</span>
+        <select id="songKey" aria-label="Song key">
+          <option value="">—</option>
+          <option>C</option><option>Cm</option><option>C#m</option>
+          <option>D</option><option>Dm</option><option>Eb</option>
+          <option>E</option><option>Em</option><option>F</option>
+          <option>Fm</option><option>F#m</option><option>G</option>
+          <option>Gm</option><option>Ab</option><option>A</option>
+          <option>Am</option><option>Bb</option><option>Bm</option>
+        </select>
+      </label>
+
+      <label class="ctrl-pill" title="Target syllables per line for cadence highlighting">
+        <span class="ctrl-lbl">Target Syl</span>
+        <select id="targetSyl" aria-label="Target syllables per line">
+          <option value="0">Auto</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+          <option value="11">11</option>
+          <option value="12">12</option>
+          <option value="14">14</option>
+          <option value="16">16</option>
+        </select>
+      </label>
+
+      <button id="hlToggle" class="ctrl-btn" type="button" title="Cycle rhyme highlighting (Alt+H)">
+        <span data-icon="spark"></span><span id="hlLabel">Rhymes: End</span>
+      </button>
+
+      <button id="viewToggle" class="ctrl-btn" type="button" title="Show all sections on one page or focus a single section">
+        <span data-icon="layers"></span><span id="viewLabel">All Sections</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<nav class="struct-bar" aria-label="Song sections">
+  <div class="frame struct-inner">
+    <div class="rail" id="sections"></div>
+    <div class="struct-actions">
+      <button id="snapshotBtn" class="textbtn" type="button" title="Save or restore song drafts">Drafts</button>
+      <button id="arrange" class="textbtn" type="button">Arrange</button>
+    </div>
+  </div>
+</nav>
+
+<main class="frame sheet">
+  <div class="workspace">
+    <!-- LEFT: Full Song Sheet (Verse, Hook, Chorus all visible together) -->
+    <section class="song-sheet" aria-label="Song lyrics canvas">
+      <div id="sectionsContainer" class="sections-stack"></div>
+
+      <div class="quick-add-bar" aria-label="Quick add section">
+        <span class="micro">Add section:</span>
+        <button type="button" class="qbtn" data-add="Verse">＋ Verse</button>
+        <button type="button" class="qbtn" data-add="Pre-Chorus">＋ Pre-Chorus</button>
+        <button type="button" class="qbtn" data-add="Hook">＋ Hook</button>
+        <button type="button" class="qbtn" data-add="Chorus">＋ Chorus</button>
+        <button type="button" class="qbtn" data-add="Bridge">＋ Bridge</button>
+        <button type="button" class="qbtn" data-add="Outro">＋ Outro</button>
+        <button type="button" class="qbtn" id="addCustomBtn">＋ Custom…</button>
+      </div>
+
+      <div class="bottom-bar">
+        <span class="stats" id="count"></span>
+        <div class="row">
+          <button id="new" class="btn" type="button">＋ New song</button>
+          <button id="whole" class="btn primary" type="button">Full lyrics &amp; Export ↗</button>
+        </div>
+      </div>
+      <p class="notice" id="msg" role="status"></p>
+    </section>
+
+    <!-- RIGHT: Sticky VersePerfect Word & Rhyme Studio -->
+    <aside class="studio" id="studioPanel" aria-label="Word and Rhyme Studio">
+      <div class="studio-head">
+        <div class="studio-tabs" role="tablist">
+          <button class="stab" role="tab" data-tab="rhymes" aria-selected="true" type="button">Rhymes</button>
+          <button class="stab" role="tab" data-tab="thesaurus" aria-selected="false" type="button">Thesaurus</button>
+          <button class="stab" role="tab" data-tab="bank" aria-selected="false" type="button">Bank &amp; Notes</button>
+          <button class="stab" role="tab" data-tab="stats" aria-selected="false" type="button">Analyze</button>
+        </div>
+        <button id="compactClose" class="compact-close" type="button" hidden>Done</button>
+      </div>
+
+      <!-- TAB 1: RHYMES -->
+      <div class="tab-pane" id="pane-rhymes">
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-ico" data-icon="search"></span>
+            <input id="rhymeSearch" type="search" placeholder="Search word or tap in lyrics… (Ctrl+K)" autocomplete="off" spellcheck="false">
+            <span id="searchSylBadge" class="syl-tag" hidden></span>
+          </div>
+        </div>
+
+        <div class="studio-body">
+          <p id="target" class="rlabel"></p>
+
+          <div class="modes" id="modes">
+            <button class="mode" data-mode="exact" type="button">Perfect</button>
+            <button class="mode" data-mode="near" type="button">Near</button>
+            <button class="mode" data-mode="family" type="button">Family</button>
+            <button class="mode" data-mode="phrase" type="button">Phrases</button>
+            <button class="mode" data-mode="allit" type="button">Starts With</button>
+          </div>
+
+          <div class="syl-filter" id="sylFilter" aria-label="Filter rhymes by syllable count">
+            <span class="micro">Syl:</span>
+            <button class="sf-btn" data-syl="0" aria-pressed="true" type="button">All</button>
+            <button class="sf-btn" data-syl="1" aria-pressed="false" type="button">1</button>
+            <button class="sf-btn" data-syl="2" aria-pressed="false" type="button">2</button>
+            <button class="sf-btn" data-syl="3" aria-pressed="false" type="button">3</button>
+            <button class="sf-btn" data-syl="4" aria-pressed="false" type="button">4+</button>
+          </div>
+
+          <div id="choices" class="choices"></div>
+          <p class="help" id="rhelp"></p>
+          <div class="actionrow" id="useword"></div>
+          <button id="more" class="textbtn more" type="button" hidden>More matches</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: THESAURUS -->
+      <div class="tab-pane" id="pane-thesaurus" hidden>
+        <div class="search-row">
+          <div class="search-box">
+            <span class="search-ico" data-icon="search"></span>
+            <input id="thesSearch" type="search" placeholder="Find vivid swaps, synonyms, moods…" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="studio-body" id="thesBody"></div>
+      </div>
+
+      <!-- TAB 3: BANK & SCRATCHPAD -->
+      <div class="tab-pane" id="pane-bank" hidden>
+        <div class="studio-body">
+          <div class="spread bank-head">
+            <span class="micro">Saved word bank</span>
+            <button id="addBankWord" class="textbtn" type="button">＋ Add word</button>
+          </div>
+          <div id="bankList" class="wordbank"></div>
+
+          <div class="scratch-wrap">
+            <div class="spread bank-head">
+              <span class="micro">Scratchpad / Stray bars</span>
+              <span class="stats" id="scratchCount"></span>
+            </div>
+            <textarea id="scratchpad" class="scratch-area" placeholder="Drop stray lines, rhyme pairs, or hook ideas here…"></textarea>
+            <div class="actionrow">
+              <button id="sendScratch" class="btn sm" type="button">Send to active section</button>
+              <button id="clearScratch" class="btn sm" type="button">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ANALYZE -->
+      <div class="tab-pane" id="pane-stats" hidden>
+        <div class="studio-body" id="statsBody"></div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="app-footer">
+  <div class="frame footer-inner">
+    <span>BarForge Studio · Offline Lyric Workbench</span>
+    <span>Built by <a class="credit-link" href="https://n8s.com.au" target="_blank" rel="noopener noreferrer" data-external="https://n8s.com.au">n8s.com.au</a></span>
+  </div>
+</footer>
+
+<!-- Floating mobile studio trigger -->
+<button id="mobileStudioBtn" class="fab-studio" type="button" aria-label="Open Rhyme Studio">
+  <span data-icon="wave"></span><span>Rhymes</span>
+</button>
+
+<dialog id="modal">
+  <div class="spread">
+    <h2 id="dlgtitle"></h2>
+    <button id="close" class="ico" type="button" aria-label="Close">✕</button>
+  </div>
+  <div id="inside"></div>
+</dialog>
+
+<script>
+'use strict';
+const ANDROID=false;
+/*__DICT__*/
+/*__APP__*/
+</script>
+</body>
+</html>
