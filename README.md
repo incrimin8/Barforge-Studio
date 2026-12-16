@@ -1,6 +1,7 @@
 # BarForge Studio
 
 **All-in-one offline lyric workbench, phonetic rhyme studio, and portable Windows desktop app.**
+https://barforge-studio.web.app/ - Firebase web app version
 
 Built by **[n8s.com.au](https://n8s.com.au)**.
 
