@@ -7,10 +7,13 @@ barforge-data.bak.json
 *.tmp
 .barforge-cache/
 
-# Firebase local deploy cache
+# Firebase local deploy cache & debug logs (inside firebase/ or root)
 .firebase/
+firebase/.firebase/
 firebase-debug.log
 firebase-debug.*.log
+firebase/firebase-debug.log
+firebase/firebase-debug.*.log
 
 # Dependencies & OS clutter
 node_modules/

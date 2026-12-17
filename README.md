@@ -69,11 +69,11 @@ This compiles `src/index.html`, `src/styles.css`, `src/app.js`, and `dict-extrac
 ```powershell
 .\build-exe.ps1
 ```
-This rebuilds `barforge-studio.html`, syncs `public/index.html`, compiles the Rust desktop wrapper in `desktop/` (with static CRT `+crt-static`, LTO, gzip-compressed embedded HTML, custom icon, and Windows metadata), and outputs **`dist/BarForge-Studio.exe`**.
+This rebuilds `barforge-studio.html`, syncs `firebase/public/index.html` and `firebase/public/favicon.ico`, compiles the Rust desktop wrapper in `desktop/` (with static CRT `+crt-static`, LTO, gzip-compressed embedded HTML, custom icon, and Windows metadata), and outputs **`dist/BarForge-Studio.exe`**.
 
 ### Deploy Web Version to Firebase Hosting
 ```powershell
-.\deploy-barforge.ps1
+.\firebase\deploy-barforge.ps1
 ```
 
 ---
@@ -96,13 +96,17 @@ barforge-studio/
 │   └── Cargo.lock
 ├── dist/
 │   └── BarForge-Studio.exe # Pre-built standalone portable Windows executable
-├── public/
-│   └── index.html          # Firebase Hosting bundle
+├── firebase/
+│   ├── public/
+│   │   ├── index.html      # Firebase Hosting bundle (synced with desktop app)
+│   │   └── favicon.ico     # BarForge Studio site icon
+│   ├── firebase.json       # Firebase Hosting configuration
+│   ├── .firebaserc         # Firebase project binding
+│   └── deploy-barforge.ps1 # Firebase Hosting rebuild & deployment script
 ├── barforge-studio.html    # Self-contained offline HTML build
 ├── dict-extract.js         # Embedded 105,412-word Flite phonetic rhyme dictionary
 ├── build.js                # Builds barforge-studio.html from src/
-├── build-exe.ps1           # One-command build for HTML + dist/BarForge-Studio.exe
-└── deploy-barforge.ps1     # Firebase Hosting deployment script
+└── build-exe.ps1           # One-command build for HTML + dist/BarForge-Studio.exe
 ```
 
 ---
