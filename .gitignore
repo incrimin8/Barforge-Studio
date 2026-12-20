@@ -1,6 +1,15 @@
 # Rust build artifacts (desktop wrapper)
 desktop/target/
 
+# Android Gradle build artifacts & private signing keys
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+*.jks
+*.keystore
+
 # Personal portable songbook saves & local cache
 barforge-data.json
 barforge-data.bak.json

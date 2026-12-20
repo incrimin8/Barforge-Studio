@@ -1,4 +1,4 @@
-// Build script for BarForge Studio (self-contained offline HTML)
+// Build script for BarForge Studio (self-contained offline HTML + Android WebView asset)
 const fs = require('fs');
 const path = require('path');
 
@@ -25,23 +25,32 @@ function extractDict() {
   return extracted;
 }
 
-function build() {
+function build({ android = false } = {}) {
   const dictCode = extractDict();
   const htmlTemplate = fs.readFileSync(path.join(DIR, 'src', 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(DIR, 'src', 'styles.css'), 'utf8');
   const js = fs.readFileSync(path.join(DIR, 'src', 'app.js'), 'utf8');
 
-  const out = htmlTemplate
+  let out = htmlTemplate
     .replace('/*__STYLES__*/', () => css)
     .replace('/*__DICT__*/', () => dictCode)
     .replace('/*__APP__*/', () => js);
 
-  const outPath = path.join(DIR, 'barforge-studio.html');
+  if (android) {
+    out = out.replace('const ANDROID=false;', 'const ANDROID=true;');
+  }
+
+  const outPath = android
+    ? path.join(DIR, 'android', 'app', 'src', 'main', 'assets', 'index.html')
+    : path.join(DIR, 'barforge-studio.html');
+
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, out, 'utf8');
   const kb = (Buffer.byteLength(out, 'utf8') / 1024).toFixed(1);
   console.log(`Built ${outPath} (${kb} KB)`);
 }
 
 if (require.main === module) {
-  build();
+  const isAndroid = process.argv.includes('--android');
+  build({ android: isAndroid });
 }

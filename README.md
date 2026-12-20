@@ -39,6 +39,11 @@ Built by **[n8s.com.au](https://n8s.com.au)**.
 
 Open **`barforge-studio.html`** directly in any modern browser (desktop or mobile) — no server or internet connection required. Songs save locally in browser storage (`localStorage`), with `.json` backup/import available in the **Songbook** menu.
 
+### Option 3: Android App (`BarForge-Studio.apk` / Play Store `.aab`)
+
+- Install **`dist/BarForge-Studio.apk`** directly on Android 7.0+ (API 24+) devices, or build a signed **`dist/BarForge-Studio.aab`** for Google Play Console (`au.com.n8s.barforgestudio`).
+- 100% offline with zero internet permissions required, native Android Share Sheet, native file Save/Import (`.txt`, `.md`, `.json`), and edge-to-edge layout.
+
 ---
 
 ## Keyboard Shortcuts
@@ -58,6 +63,7 @@ Open **`barforge-studio.html`** directly in any modern browser (desktop or mobil
 ### Prerequisites
 - **Web / Offline HTML bundle:** [Node.js](https://nodejs.org/) (v18+)
 - **Windows `.exe` desktop wrapper:** [Rust toolchain](https://rustup.rs/) (`x86_64-pc-windows-msvc`) + Visual Studio C++ Build Tools (with Windows SDK)
+- **Android `.apk` / Play Store `.aab`:** JDK 21 (Eclipse Temurin) + Android SDK (Platform 36 & Build-Tools 36.0.0)
 
 ### Rebuild Offline HTML Only
 ```bash
@@ -70,6 +76,18 @@ This compiles `src/index.html`, `src/styles.css`, `src/app.js`, and `dict-extrac
 .\build-exe.ps1
 ```
 This rebuilds `barforge-studio.html`, syncs `firebase/public/index.html` and `firebase/public/favicon.ico`, compiles the Rust desktop wrapper in `desktop/` (with static CRT `+crt-static`, LTO, gzip-compressed embedded HTML, custom icon, and Windows metadata), and outputs **`dist/BarForge-Studio.exe`**.
+
+### Build Android `.apk` + Play Store `.aab`
+```powershell
+.\build-apk.ps1
+```
+This rebuilds `android/app/src/main/assets/index.html` with Android native bridges enabled, compiles the minified Android WebView shell in `android/` (targeting API 36), and outputs **`dist/BarForge-Studio.apk`** and **`dist/BarForge-Studio.aab`**.
+
+Before uploading `.aab` to Google Play Console, generate your private upload keystore once (gitignored):
+```powershell
+.\android\create-keystore.ps1
+.\build-apk.ps1
+```
 
 ### Deploy Web Version to Firebase Hosting
 ```powershell
@@ -94,8 +112,19 @@ barforge-studio/
 │   ├── gen-icon.js         # Generates multi-size icon.ico & 64x64 RGBA window icon
 │   ├── Cargo.toml
 │   └── Cargo.lock
+├── android/
+│   ├── app/
+│   │   ├── src/main/kotlin/au/com/n8s/barforgestudio/MainActivity.kt
+│   │   ├── src/main/res/   # Adaptive BarForge launcher icons & themes
+│   │   ├── build.gradle.kts
+│   │   └── proguard-rules.pro
+│   ├── gen-android-icons.js  # Generates mipmap icons, adaptive foreground & 512x512 Play Store icon
+│   ├── create-keystore.ps1   # Generates private Google Play upload keystore (gitignored)
+│   └── play-store-icon-512.png
 ├── dist/
-│   └── BarForge-Studio.exe # Pre-built standalone portable Windows executable
+│   ├── BarForge-Studio.exe # Pre-built standalone portable Windows executable
+│   ├── BarForge-Studio.apk # Pre-built Android APK (sideloadable)
+│   └── BarForge-Studio.aab # Android App Bundle (Google Play Store format)
 ├── firebase/
 │   ├── public/
 │   │   ├── index.html      # Firebase Hosting bundle (synced with desktop app)
@@ -105,8 +134,9 @@ barforge-studio/
 │   └── deploy-barforge.ps1 # Firebase Hosting rebuild & deployment script
 ├── barforge-studio.html    # Self-contained offline HTML build
 ├── dict-extract.js         # Embedded 105,412-word Flite phonetic rhyme dictionary
-├── build.js                # Builds barforge-studio.html from src/
-└── build-exe.ps1           # One-command build for HTML + dist/BarForge-Studio.exe
+├── build.js                # Builds barforge-studio.html & Android assets from src/
+├── build-exe.ps1           # One-command build for HTML + dist/BarForge-Studio.exe
+└── build-apk.ps1           # One-command build for Android APK + Play Store AAB
 ```
 
 ---
