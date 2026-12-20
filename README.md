@@ -120,7 +120,8 @@ barforge-studio/
 │   │   └── proguard-rules.pro
 │   ├── gen-android-icons.js  # Generates mipmap icons, adaptive foreground & 512x512 Play Store icon
 │   ├── create-keystore.ps1   # Generates private Google Play upload keystore (gitignored)
-│   └── play-store-icon-512.png
+│   ├── play-store-icon-512.png
+│   └── play-store-feature-graphic-1024x500.png
 ├── dist/
 │   ├── BarForge-Studio.exe # Pre-built standalone portable Windows executable
 │   ├── BarForge-Studio.apk # Pre-built Android APK (sideloadable)
@@ -128,6 +129,7 @@ barforge-studio/
 ├── firebase/
 │   ├── public/
 │   │   ├── index.html      # Firebase Hosting bundle (synced with desktop app)
+│   │   ├── privacy.html    # Public Privacy Policy page (/privacy) for Google Play Store
 │   │   └── favicon.ico     # BarForge Studio site icon
 │   ├── firebase.json       # Firebase Hosting configuration
 │   ├── .firebaserc         # Firebase project binding

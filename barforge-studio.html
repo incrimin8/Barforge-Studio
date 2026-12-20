@@ -2883,6 +2883,10 @@ function downloadFile(content,filename,mime='text/plain'){
   if(DESKTOP && postDesktop({type:'saveFile',filename,content,mime})){
     return;
   }
+  if(ANDROID && window.AndroidBridge && typeof window.AndroidBridge.saveFile==='function'){
+    window.AndroidBridge.saveFile(filename,content,mime);
+    return;
+  }
   const a=make('a');
   const url=URL.createObjectURL(new Blob([content],{type:mime}));
   a.href=url;
@@ -2891,14 +2895,31 @@ function downloadFile(content,filename,mime='text/plain'){
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
-// Intercept external links (e.g. n8s.com.au credit links) in Desktop .exe mode
+// Intercept external links (e.g. n8s.com.au credit links) in Desktop .exe and Android modes
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[data-external]');
   if(a && DESKTOP){
     e.preventDefault();
     postDesktop({type:'openExternal',url:a.dataset.external||a.href});
+  } else if(a && ANDROID && window.AndroidBridge && typeof window.AndroidBridge.openExternal==='function'){
+    e.preventDefault();
+    window.AndroidBridge.openExternal(a.dataset.external||a.href);
   }
 });
+
+// Allow Android hardware/gesture Back button to close modals or the mobile Rhyme Studio drawer first
+window.__barforgeHandleBack=function(){
+  const modal=$('modal');
+  if(modal && modal.open){
+    close();
+    return true;
+  }
+  if(document.body.classList.contains('studio-open')){
+    document.body.classList.remove('studio-open');
+    return true;
+  }
+  return false;
+};
 
 async function copyText(val,msgText='Copied.'){
   let ok=false;
@@ -2940,7 +2961,18 @@ function openExportDialog(){
   actions.append(button('Copy lyrics',()=>copyText(t.value,'Full lyrics copied.'),'btn primary'));
   const safeName=(song().title.replace(/[\\/:*?"<>|]/g,'_')||'Lyrics');
   if(ANDROID){
-    actions.append(button('Share lyrics',()=>{if(t.value)location.href='barforge://share?text='+encodeURIComponent(t.value)}));
+    actions.append(
+      button('Share lyrics',()=>{
+        if(!t.value) return;
+        if(window.AndroidBridge && typeof window.AndroidBridge.shareText==='function'){
+          window.AndroidBridge.shareText(song().title||'BarForge Lyrics',t.value);
+        } else {
+          location.href='barforge://share?text='+encodeURIComponent(t.value);
+        }
+      },'btn'),
+      button('Save .txt',()=>downloadFile(t.value,safeName+'.txt'),'btn'),
+      button('Save .md',()=>downloadFile(`# ${song().title}\n\n${song().bpm} BPM${song().key?' · '+song().key:''}\n\n`+t.value,safeName+'.md','text/markdown'),'btn')
+    );
   } else {
     actions.append(
       button('Save .txt',()=>downloadFile(t.value,safeName+'.txt'),'btn'),

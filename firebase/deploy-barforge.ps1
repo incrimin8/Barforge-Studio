@@ -36,11 +36,12 @@ if (Test-Path $SourceIcon) {
     Copy-Item -Path $SourceIcon -Destination $TargetIcon -Force
 }
 
-# 3. Write firebase.json for Hosting (SPA rewrite enabled)
+# 3. Write firebase.json for Hosting (cleanUrls + SPA rewrite enabled)
 $FirebaseJson = @'
 {
   "hosting": {
     "public": "public",
+    "cleanUrls": true,
     "ignore": [
       "firebase.json",
       "**/.*",
