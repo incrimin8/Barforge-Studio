@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17201e">
 <meta name="description" content="BarForge Studio — Offline Lyric Workbench &amp; Phonetic Rhyme Studio (Built by n8s.com.au)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: 'self' https:; media-src blob: data: 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://noembed.com https://soundcloud.com">
 <title>BarForge Studio · Built by n8s.com.au</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='%2317201e' stroke='%23344a43' stroke-width='2'/%3E%3Cg transform='skewX(-8)' transform-origin='32 32'%3E%3Crect x='11' y='13' width='42' height='38' rx='7' fill='%23b6e6ca'/%3E%3Crect x='17' y='25' width='5' height='14' rx='2' fill='%2317201e'/%3E%3Crect x='25' y='18' width='5' height='28' rx='2' fill='%2317201e'/%3E%3Crect x='34' y='23' width='5' height='18' rx='2' fill='%2317201e'/%3E%3Crect x='42' y='16' width='5' height='32' rx='2' fill='%2317201e'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -38,6 +38,12 @@
     </div>
 
     <div class="top-actions">
+      <button id="beatToggleBtn" class="headbtn" type="button" title="Toggle Beat & Instrumental Player (Alt+B)" aria-expanded="false">
+        <span data-icon="music"></span><span class="hide-sm">Beat</span>
+      </button>
+      <button id="aiLyricsBtn" class="headbtn" type="button" title="Extract & auto-section lyrics from MP3/WAV or YouTube using your Gemini API key">
+        <span data-icon="wand"></span><span class="hide-sm">AI Lyrics</span>
+      </button>
       <button id="themeBtn" class="headbtn icon-only" type="button" title="Toggle dark/light studio theme" aria-label="Toggle theme">
         <span data-icon="moon"></span>
       </button>
@@ -115,6 +121,90 @@
     </div>
   </div>
 </nav>
+
+<!-- DOCKED BEAT & INSTRUMENTAL DECK (Local MP3/WAV + YouTube / SoundCloud Embed) -->
+<section class="beat-deck" id="beatDeck" hidden aria-label="Instrumental beat player">
+  <div class="frame beat-deck-inner">
+    <div class="beat-top">
+      <div class="beat-source-bar">
+        <span class="beat-badge" id="beatBadge">BEAT DECK</span>
+        <button id="beatUploadBtn" class="btn sm primary" type="button" title="Load a local MP3, WAV, M4A, OGG, or FLAC instrumental (100% offline)">
+          <span data-icon="upload"></span><span>Upload MP3 / WAV</span>
+        </button>
+        <input id="beatFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" hidden>
+        <form id="beatUrlForm" class="beat-url-form">
+          <input id="beatUrlInput" type="url" placeholder="Paste YouTube, SoundCloud, or direct MP3/WAV link…" aria-label="Instrumental link" spellcheck="false">
+          <button type="submit" class="btn sm">Load Link</button>
+        </form>
+      </div>
+      <div class="beat-top-actions">
+        <button id="beatExtractBtn" class="btn sm beat-ai-btn" type="button" title="Pick up & auto-section lyrics from this audio or YouTube link with your Gemini key">
+          <span data-icon="wand"></span><span>Extract Lyrics (AI)</span>
+        </button>
+        <button id="beatClearBtn" class="btn sm" type="button" hidden title="Remove instrumental from this song">Remove</button>
+        <button id="beatHideBtn" class="sec-icon" type="button" title="Hide beat deck (audio keeps playing)" aria-label="Hide beat deck">✕</button>
+      </div>
+    </div>
+
+    <!-- Local / Direct Audio Player Controls -->
+    <div class="beat-local-wrap" id="beatLocalWrap" hidden>
+      <audio id="beatAudio" preload="metadata"></audio>
+      <div class="beat-transport">
+        <button id="beatPlayBtn" class="beat-play-btn" type="button" aria-label="Play or pause instrumental" title="Play / Pause beat (Alt+P)">
+          <span data-icon="play"></span>
+        </button>
+        <div class="beat-track-meta">
+          <div class="beat-track-title" id="beatTrackTitle">No beat loaded</div>
+          <div class="beat-seek-row">
+            <span class="beat-time" id="beatCurTime">0:00</span>
+            <div class="beat-seek-wrap">
+              <input id="beatSeek" type="range" min="0" max="1000" value="0" aria-label="Seek instrumental">
+              <div class="beat-ab-bar" id="beatAbBar" hidden></div>
+            </div>
+            <span class="beat-time" id="beatDurTime">0:00</span>
+          </div>
+        </div>
+        <div class="beat-tools">
+          <button id="beatLoopBtn" class="bt-chip" type="button" aria-pressed="true" title="Loop entire instrumental">Loop</button>
+          <button id="beatSetABtn" class="bt-chip" type="button" title="Set loop start point (A)">A</button>
+          <button id="beatSetBBtn" class="bt-chip" type="button" title="Set loop end point (B)">B</button>
+          <button id="beatClearABBtn" class="bt-chip" type="button" hidden title="Clear A-B loop">✕ A-B</button>
+          <select id="beatSpeed" class="bt-select" aria-label="Playback speed" title="Playback speed">
+            <option value="0.75">0.75×</option>
+            <option value="0.85">0.85×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.1">1.1×</option>
+            <option value="1.25">1.25×</option>
+          </select>
+          <button id="beatDetectBpmBtn" class="bt-chip" type="button" title="Detect instrumental BPM and sync metronome">Detect BPM</button>
+          <label class="beat-vol" title="Beat volume">
+            <span data-icon="volume"></span>
+            <input id="beatVol" type="range" min="0" max="1" step="0.02" value="0.85" aria-label="Beat volume">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded YouTube / SoundCloud Player -->
+    <div class="beat-embed-wrap" id="beatEmbedWrap" hidden>
+      <div class="beat-embed-head">
+        <div class="beat-embed-info">
+          <strong id="beatEmbedTitle">Streamed Instrumental</strong>
+          <span class="stats" id="beatEmbedNote"></span>
+        </div>
+        <div class="row">
+          <button id="beatEmbedCompactBtn" class="bt-chip" type="button" aria-pressed="false" title="Toggle mini player height">Mini</button>
+          <a id="beatEmbedExt" class="textbtn" href="#" target="_blank" rel="noopener noreferrer" data-external="">Open original ↗</a>
+        </div>
+      </div>
+      <div class="beat-embed-frame" id="beatEmbedFrame"></div>
+    </div>
+
+    <p class="beat-empty-hint" id="beatEmptyHint">
+      Drop or upload an <strong>MP3 / WAV</strong> beat to play 100% offline with A–B section looping, speed control, and BPM detection — or paste a <strong>YouTube / SoundCloud</strong> instrumental link.
+    </p>
+  </div>
+</section>
 
 <main class="frame sheet">
   <div class="workspace">

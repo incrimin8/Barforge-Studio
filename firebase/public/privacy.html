@@ -172,34 +172,41 @@
     </div>
     <div class="eyebrow">BARFORGE WRITING ROOM · PRIVACY POLICY</div>
     <h1>Privacy Policy</h1>
-    <p class="meta">Applies to BarForge Studio (Android package <code>au.com.n8s.barforgestudio</code>, web app, and Windows desktop app) · Effective 20 December 2026</p>
+    <p class="meta">Applies to BarForge Studio v1.1.0 (Android package <code>au.com.n8s.barforgestudio</code>, web app, and Windows desktop app) · Effective 29 December 2026</p>
   </div>
 </header>
 
 <main>
   <div class="frame">
     <article class="card">
-      <div class="pill">100% Offline · Zero Data Collection · No Ads or Tracking</div>
+      <div class="pill">Offline-First · Zero Tracking · No Ads · Optional BYOK AI</div>
 
       <h2>Summary</h2>
-      <p><strong>BarForge Studio</strong> is built by <a href="https://n8s.com.au" target="_blank" rel="noopener noreferrer">n8s.com.au</a> as a completely offline lyric writing workbench and phonetic rhyme dictionary. We do not collect, transmit, sell, or share any personal data, lyrics, usage analytics, or device identifiers.</p>
+      <p><strong>BarForge Studio</strong> is built by <a href="https://n8s.com.au" target="_blank" rel="noopener noreferrer">n8s.com.au</a> as an offline-first lyric writing workbench, phonetic rhyme dictionary, and local beat player. We do not collect, transmit, sell, or share any personal data, lyrics, audio files, usage analytics, or device identifiers.</p>
 
       <h2>1. Data We Collect</h2>
-      <p><strong>None.</strong> BarForge Studio does not require an account or login, does not contain third-party analytics or advertising SDKs, and does not send any information to our servers or any third party. The Android app does not even request the Android Internet permission.</p>
+      <p><strong>None.</strong> BarForge Studio does not require an account or login, does not contain third-party analytics or advertising SDKs, and does not send any information to n8s.com.au servers. Core songwriting, rhyme lookup, metronome, offline auto-sectioning, and local MP3/WAV playback work 100% offline.</p>
 
-      <h2>2. How Your Lyrics &amp; Settings Are Stored</h2>
-      <p>Everything you create in BarForge Studio — including songs, sections, drafts, word banks, scratchpad notes, BPM/key settings, custom syllable overrides, and theme preferences — stays strictly on your own device:</p>
+      <h2>2. How Your Lyrics, Beats &amp; Settings Are Stored</h2>
+      <p>Everything you create in BarForge Studio — including songs, sections, drafts, word banks, scratchpad notes, BPM/key settings, custom syllable overrides, local audio beats, and theme preferences — stays strictly on your own device:</p>
       <ul>
-        <li><strong>Android &amp; Web App:</strong> Saved locally inside your device's private app storage / browser <code>localStorage</code>.</li>
-        <li><strong>Portable Windows Desktop App:</strong> Saved locally in <code>barforge-data.json</code> alongside the application (or in your local AppData folder).</li>
+        <li><strong>Android &amp; Web App:</strong> Songs and settings are saved in private device/browser <code>localStorage</code>; uploaded local beats (MP3/WAV) are stored locally in private browser/WebView <code>IndexedDB</code>.</li>
+        <li><strong>Portable Windows Desktop App:</strong> Songs and settings are saved locally in <code>barforge-data.json</code> alongside the application (or in your local AppData folder), with local beats stored in the local WebView2 cache.</li>
       </ul>
       <p>Uninstalling the app or clearing app storage removes your locally saved data from the device.</p>
 
-      <h2>3. User-Initiated Export, Import &amp; Sharing</h2>
-      <p>When you choose to use <strong>Share lyrics</strong>, <strong>Save .txt / .md</strong>, <strong>Backup Songbook (.json)</strong>, or <strong>Import .txt / .json</strong>, BarForge Studio invokes your operating system's native Share Sheet or file picker solely to complete the action you requested. The developer never sees or receives any exported or imported files.</p>
+      <h2>3. Optional Online Features (User-Initiated Only)</h2>
+      <p>BarForge Studio only makes network requests when you explicitly trigger one of these optional features:</p>
+      <ul>
+        <li><strong>YouTube &amp; SoundCloud Beat Links:</strong> If you paste a YouTube or SoundCloud link into the Beat Deck, the app loads the official YouTube (<code>youtube-nocookie.com</code>) or SoundCloud (<code>w.soundcloud.com</code>) embedded player. Those services operate under their own privacy policies.</li>
+        <li><strong>AI Lyric Extraction (Bring Your Own Gemini API Key):</strong> If you choose to enter your own Google Gemini API key and click <em>Extract &amp; Section Lyrics</em>, your API key is stored only on your device (never included in exported <code>.json</code> Songbook backups) and your selected audio file or YouTube URL is sent directly from your device to Google's Gemini API (<code>generativelanguage.googleapis.com</code>) with <code>store: false</code>. Any large audio files temporarily uploaded to the Gemini Files API are automatically deleted immediately after extraction.</li>
+      </ul>
 
-      <h2>4. Permissions</h2>
-      <p>The Android version of BarForge Studio requests <strong>no sensitive or network permissions</strong>. Access to files during backup or import happens strictly one file at a time through Android's standard Storage Access Framework when you explicitly pick a file.</p>
+      <h2>4. User-Initiated Export, Import &amp; Sharing</h2>
+      <p>When you choose to use <strong>Share lyrics</strong>, <strong>Save .txt / .md</strong>, <strong>Backup Songbook (.json)</strong>, <strong>Import .txt / .json</strong>, or <strong>Upload MP3 / WAV</strong>, BarForge Studio invokes your operating system's native Share Sheet or file picker solely to complete the action you requested. The developer never sees or receives any files.</p>
+
+      <h2>5. Permissions</h2>
+      <p>The Android version of BarForge Studio requests only the standard <code>INTERNET</code> permission solely to support optional YouTube/SoundCloud embedded beats and user-initiated Gemini API requests when you provide your own key. Access to audio, text, or JSON files happens strictly one file at a time through Android's standard Storage Access Framework when you explicitly pick a file.</p>
 
       <h2>5. External Links</h2>
       <p>BarForge Studio includes optional attribution links to <a href="https://n8s.com.au" target="_blank" rel="noopener noreferrer">n8s.com.au</a>. Tapping a link opens your device's default web browser outside the app.</p>

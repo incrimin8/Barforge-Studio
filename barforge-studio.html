@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17201e">
 <meta name="description" content="BarForge Studio — Offline Lyric Workbench &amp; Phonetic Rhyme Studio (Built by n8s.com.au)">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: 'self'; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob: 'self' https:; media-src blob: data: 'self' https:; frame-src https://www.youtube.com https://www.youtube-nocookie.com https://w.soundcloud.com; connect-src 'self' blob: data: https://generativelanguage.googleapis.com https://noembed.com https://soundcloud.com">
 <title>BarForge Studio · Built by n8s.com.au</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='13' fill='%2317201e' stroke='%23344a43' stroke-width='2'/%3E%3Cg transform='skewX(-8)' transform-origin='32 32'%3E%3Crect x='11' y='13' width='42' height='38' rx='7' fill='%23b6e6ca'/%3E%3Crect x='17' y='25' width='5' height='14' rx='2' fill='%2317201e'/%3E%3Crect x='25' y='18' width='5' height='28' rx='2' fill='%2317201e'/%3E%3Crect x='34' y='23' width='5' height='18' rx='2' fill='%2317201e'/%3E%3Crect x='42' y='16' width='5' height='32' rx='2' fill='%2317201e'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -149,6 +149,8 @@ body.metro-on .logo i:nth-child(even) { animation: eq 0.5s ease-in-out 0.25s inf
 .headbtn { border: 1px solid #495750; border-radius: 8px; background: transparent; color: var(--mint); display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; min-height: 36px; font-size: 13px; }
 .headbtn:hover { background: rgba(182, 230, 202, 0.1); border-color: var(--mint); }
 .headbtn.icon-only { width: 36px; padding: 0; justify-content: center; }
+.headbtn.beat-active { background: rgba(182, 230, 202, 0.18); border-color: var(--mint); color: var(--header-fg); }
+.headbtn.beat-playing { background: var(--mint); color: #17201e; border-color: var(--mint); }
 
 /* HERO */
 .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 14px 0 16px; flex-wrap: wrap; }
@@ -185,6 +187,189 @@ body.metro-on .logo i:nth-child(even) { animation: eq 0.5s ease-in-out 0.25s inf
 .chipadd:hover, .chip:hover { border-color: var(--mint-strong); }
 .textbtn { background: transparent; border: none; padding: 0 3px; font-size: 12.5px; color: var(--ink-soft); text-decoration: underline; text-underline-offset: 3px; min-height: 30px; }
 .textbtn:hover { color: var(--mint-strong); }
+
+/* DOCKED BEAT & INSTRUMENTAL DECK */
+.beat-deck {
+  background: var(--paper-alt);
+  border-bottom: 1px solid var(--line);
+  transition: background 0.15s, border-color 0.15s;
+}
+.beat-deck.drag-over {
+  background: color-mix(in srgb, var(--mint) 22%, var(--paper-alt));
+  border-bottom-color: var(--mint-strong);
+}
+.beat-deck-inner { padding: 10px 0 12px; display: flex; flex-direction: column; gap: 9px; }
+.beat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.beat-source-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; flex: 1; min-width: 240px; }
+.beat-badge {
+  font: 800 10px/1 ui-monospace, monospace;
+  letter-spacing: 1px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--mint-strong) 15%, var(--paper));
+  color: var(--mint-strong);
+  border: 1px solid color-mix(in srgb, var(--mint-strong) 35%, transparent);
+  white-space: nowrap;
+}
+.beat-url-form { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 220px; max-width: 460px; }
+.beat-url-form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  font-size: 12.5px;
+}
+.beat-url-form input:focus { border-color: var(--mint-strong); outline: none; }
+.beat-top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.beat-ai-btn {
+  border-color: color-mix(in srgb, var(--acc-chorus) 45%, var(--line));
+  color: var(--acc-chorus);
+}
+.beat-ai-btn:hover:not(:disabled) {
+  border-color: var(--acc-chorus);
+  background: color-mix(in srgb, var(--acc-chorus) 10%, var(--paper));
+}
+.beat-empty-hint { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+.beat-local-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+.beat-transport { display: flex; align-items: center; gap: 11px; flex-wrap: wrap; }
+.beat-play-btn {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 9px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--mint);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+:root[data-theme="dark"] .beat-play-btn { background: var(--mint); color: #121917; border-color: var(--mint); }
+.beat-track-meta { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+.beat-track-title { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.beat-seek-row { display: flex; align-items: center; gap: 8px; }
+.beat-time { font: 600 11px ui-monospace, monospace; color: var(--muted); min-width: 34px; text-align: center; }
+.beat-seek-wrap { position: relative; flex: 1; display: flex; align-items: center; height: 20px; }
+.beat-seek-wrap input[type="range"] { width: 100%; accent-color: var(--mint-strong); cursor: pointer; position: relative; z-index: 2; margin: 0; }
+.beat-ab-bar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--acc-hook) 45%, transparent);
+  border: 1px solid var(--acc-hook);
+  pointer-events: none;
+  z-index: 1;
+}
+.beat-tools { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bt-chip {
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  font: 700 11.5px ui-monospace, monospace;
+  color: var(--ink-soft);
+}
+.bt-chip:hover:not(:disabled) { border-color: var(--mint-strong); color: var(--mint-strong); }
+.bt-chip[aria-pressed="true"], .bt-chip.set {
+  background: var(--ink);
+  color: var(--mint);
+  border-color: var(--ink);
+}
+:root[data-theme="dark"] .bt-chip[aria-pressed="true"],
+:root[data-theme="dark"] .bt-chip.set {
+  background: var(--mint);
+  color: #121917;
+  border-color: var(--mint);
+}
+.bt-select {
+  min-height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  font: 700 11.5px ui-monospace, monospace;
+  cursor: pointer;
+}
+.beat-vol { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); padding-left: 2px; }
+.beat-vol input[type="range"] { width: 64px; accent-color: var(--mint-strong); cursor: pointer; }
+
+.beat-embed-wrap {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 11px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.beat-embed-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.beat-embed-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; }
+.beat-embed-frame { width: 100%; border-radius: 8px; overflow: hidden; background: #0f1413; }
+.beat-embed-frame iframe { display: block; width: 100%; border: 0; }
+.beat-embed-frame.yt iframe { height: 210px; max-width: 380px; }
+.beat-embed-frame.yt.compact iframe { height: 118px; max-width: 210px; }
+.beat-embed-frame.sc iframe { height: 116px; }
+.beat-embed-frame.sc.compact iframe { height: 96px; }
+
+/* AI LYRICS & GEMINI BYOK DIALOG */
+.ai-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 11px; flex-wrap: wrap; }
+.ai-tab {
+  min-height: 31px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--paper-alt);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.ai-tab[aria-pressed="true"] { background: var(--ink); color: var(--mint); border-color: var(--ink); }
+:root[data-theme="dark"] .ai-tab[aria-pressed="true"] { background: var(--mint); color: #121917; border-color: var(--mint); }
+.ai-box {
+  background: var(--paper-alt);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px 12px;
+  margin-bottom: 10px;
+}
+.ai-key-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.ai-key-row input { flex: 1; min-width: 0; }
+.ai-status {
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  background: color-mix(in srgb, var(--mint-strong) 12%, var(--paper-alt));
+  border: 1px solid color-mix(in srgb, var(--mint-strong) 35%, transparent);
+  color: var(--ink);
+}
+.ai-status.err {
+  background: color-mix(in srgb, var(--over) 12%, var(--paper-alt));
+  border-color: color-mix(in srgb, var(--over) 42%, transparent);
+  color: var(--over);
+}
+.ai-preview-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; margin-top: 10px; }
+.ai-sec-preview {
+  background: var(--paper-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.ai-sec-preview strong { display: block; font-size: 12.5px; color: var(--mint-strong); margin-bottom: 4px; }
+.ai-sec-preview pre { margin: 0; white-space: pre-wrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink-soft); }
 
 /* WORKSPACE */
 .sheet { padding: 16px 0 42px; }
@@ -570,11 +755,13 @@ details pre { white-space: pre-wrap; font-family: inherit; max-height: 200px; ov
   .metro-dots { display: none; }
   .ed-grid { grid-template-columns: 58px minmax(0, 1fr) 30px; }
   :root { --ed-pad-x: 10px; --ed-font: 15.5px/30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; --lh: 30px; }
+  .beat-embed-frame.yt iframe { max-width: 100%; height: 185px; }
+  .beat-vol input[type="range"] { width: 52px; }
 }
 
 /* PRINT LYRIC SHEET */
 @media print {
-  .topbar, .struct-bar, .studio, .fab-studio, .quick-add-bar, .bottom-bar, .sec-icon, .sec-collapse, .sec-foot, .notice, .app-footer { display: none !important; }
+  .topbar, .struct-bar, .beat-deck, .studio, .fab-studio, .quick-add-bar, .bottom-bar, .sec-icon, .sec-collapse, .sec-foot, .notice, .app-footer { display: none !important; }
   body { background: #fff; color: #000; }
   .workspace { display: block; }
   .sec-card { break-inside: avoid; border: 1px solid #bbb; box-shadow: none; margin-bottom: 14px; }
@@ -610,6 +797,12 @@ details pre { white-space: pre-wrap; font-family: inherit; max-height: 200px; ov
     </div>
 
     <div class="top-actions">
+      <button id="beatToggleBtn" class="headbtn" type="button" title="Toggle Beat & Instrumental Player (Alt+B)" aria-expanded="false">
+        <span data-icon="music"></span><span class="hide-sm">Beat</span>
+      </button>
+      <button id="aiLyricsBtn" class="headbtn" type="button" title="Extract & auto-section lyrics from MP3/WAV or YouTube using your Gemini API key">
+        <span data-icon="wand"></span><span class="hide-sm">AI Lyrics</span>
+      </button>
       <button id="themeBtn" class="headbtn icon-only" type="button" title="Toggle dark/light studio theme" aria-label="Toggle theme">
         <span data-icon="moon"></span>
       </button>
@@ -687,6 +880,90 @@ details pre { white-space: pre-wrap; font-family: inherit; max-height: 200px; ov
     </div>
   </div>
 </nav>
+
+<!-- DOCKED BEAT & INSTRUMENTAL DECK (Local MP3/WAV + YouTube / SoundCloud Embed) -->
+<section class="beat-deck" id="beatDeck" hidden aria-label="Instrumental beat player">
+  <div class="frame beat-deck-inner">
+    <div class="beat-top">
+      <div class="beat-source-bar">
+        <span class="beat-badge" id="beatBadge">BEAT DECK</span>
+        <button id="beatUploadBtn" class="btn sm primary" type="button" title="Load a local MP3, WAV, M4A, OGG, or FLAC instrumental (100% offline)">
+          <span data-icon="upload"></span><span>Upload MP3 / WAV</span>
+        </button>
+        <input id="beatFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" hidden>
+        <form id="beatUrlForm" class="beat-url-form">
+          <input id="beatUrlInput" type="url" placeholder="Paste YouTube, SoundCloud, or direct MP3/WAV link…" aria-label="Instrumental link" spellcheck="false">
+          <button type="submit" class="btn sm">Load Link</button>
+        </form>
+      </div>
+      <div class="beat-top-actions">
+        <button id="beatExtractBtn" class="btn sm beat-ai-btn" type="button" title="Pick up & auto-section lyrics from this audio or YouTube link with your Gemini key">
+          <span data-icon="wand"></span><span>Extract Lyrics (AI)</span>
+        </button>
+        <button id="beatClearBtn" class="btn sm" type="button" hidden title="Remove instrumental from this song">Remove</button>
+        <button id="beatHideBtn" class="sec-icon" type="button" title="Hide beat deck (audio keeps playing)" aria-label="Hide beat deck">✕</button>
+      </div>
+    </div>
+
+    <!-- Local / Direct Audio Player Controls -->
+    <div class="beat-local-wrap" id="beatLocalWrap" hidden>
+      <audio id="beatAudio" preload="metadata"></audio>
+      <div class="beat-transport">
+        <button id="beatPlayBtn" class="beat-play-btn" type="button" aria-label="Play or pause instrumental" title="Play / Pause beat (Alt+P)">
+          <span data-icon="play"></span>
+        </button>
+        <div class="beat-track-meta">
+          <div class="beat-track-title" id="beatTrackTitle">No beat loaded</div>
+          <div class="beat-seek-row">
+            <span class="beat-time" id="beatCurTime">0:00</span>
+            <div class="beat-seek-wrap">
+              <input id="beatSeek" type="range" min="0" max="1000" value="0" aria-label="Seek instrumental">
+              <div class="beat-ab-bar" id="beatAbBar" hidden></div>
+            </div>
+            <span class="beat-time" id="beatDurTime">0:00</span>
+          </div>
+        </div>
+        <div class="beat-tools">
+          <button id="beatLoopBtn" class="bt-chip" type="button" aria-pressed="true" title="Loop entire instrumental">Loop</button>
+          <button id="beatSetABtn" class="bt-chip" type="button" title="Set loop start point (A)">A</button>
+          <button id="beatSetBBtn" class="bt-chip" type="button" title="Set loop end point (B)">B</button>
+          <button id="beatClearABBtn" class="bt-chip" type="button" hidden title="Clear A-B loop">✕ A-B</button>
+          <select id="beatSpeed" class="bt-select" aria-label="Playback speed" title="Playback speed">
+            <option value="0.75">0.75×</option>
+            <option value="0.85">0.85×</option>
+            <option value="1" selected>1.0×</option>
+            <option value="1.1">1.1×</option>
+            <option value="1.25">1.25×</option>
+          </select>
+          <button id="beatDetectBpmBtn" class="bt-chip" type="button" title="Detect instrumental BPM and sync metronome">Detect BPM</button>
+          <label class="beat-vol" title="Beat volume">
+            <span data-icon="volume"></span>
+            <input id="beatVol" type="range" min="0" max="1" step="0.02" value="0.85" aria-label="Beat volume">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Embedded YouTube / SoundCloud Player -->
+    <div class="beat-embed-wrap" id="beatEmbedWrap" hidden>
+      <div class="beat-embed-head">
+        <div class="beat-embed-info">
+          <strong id="beatEmbedTitle">Streamed Instrumental</strong>
+          <span class="stats" id="beatEmbedNote"></span>
+        </div>
+        <div class="row">
+          <button id="beatEmbedCompactBtn" class="bt-chip" type="button" aria-pressed="false" title="Toggle mini player height">Mini</button>
+          <a id="beatEmbedExt" class="textbtn" href="#" target="_blank" rel="noopener noreferrer" data-external="">Open original ↗</a>
+        </div>
+      </div>
+      <div class="beat-embed-frame" id="beatEmbedFrame"></div>
+    </div>
+
+    <p class="beat-empty-hint" id="beatEmptyHint">
+      Drop or upload an <strong>MP3 / WAV</strong> beat to play 100% offline with A–B section looping, speed control, and BPM detection — or paste a <strong>YouTube / SoundCloud</strong> instrumental link.
+    </p>
+  </div>
+</section>
 
 <main class="frame sheet">
   <div class="workspace">
@@ -853,7 +1130,12 @@ const paths={
   dup:'M8 8h11v11H8z M5 15H4V4h11v1',
   up:'M12 19V5m0 0-6 6m6-6 6 6',
   down:'M12 5v14m0 0-6-6m6 6 6-6',
-  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'
+  trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+  music:'M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0z M21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  pause:'M8 5h3v14H8z M13 5h3v14h-3z',
+  upload:'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M17 8l-5-5-5 5 M12 3v12',
+  volume:'M11 5L6 9H2v6h4l5 4V5z M15.5 8.5a5 5 0 0 1 0 7 M19 5a10 10 0 0 1 0 14',
+  wand:'M15 4V2 M15 16v-2 M8 9h2 M20 9h2 M17.8 11.8 19 13 M17.8 6.2 19 5 M3 21l9-9 M12.2 6.2 11 5'
 };
 function iconSvg(name){return '<svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[name]||'')+'"/></svg>'}
 function hydrateIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=iconSvg(el.dataset.icon)})}
@@ -1251,6 +1533,7 @@ function newSong(title){
     bank:[],
     scratchpad:'',
     snapshots:[],
+    beat:null,
     updated:Date.now()
   };
 }
@@ -1296,6 +1579,7 @@ function normalizeSong(s){
   if(!Array.isArray(s.bank)) s.bank=[];
   if(typeof s.scratchpad!=='string') s.scratchpad='';
   if(!Array.isArray(s.snapshots)) s.snapshots=[];
+  if(!s.beat || typeof s.beat!=='object') s.beat=null;
   if(!Array.isArray(s.sections)||!s.sections.length) s.sections=[part('Verse 1'),part('Hook'),part('Chorus')];
   for(const p of s.sections){
     if(!p.id) p.id=uid();
@@ -2035,6 +2319,7 @@ function render(){
   renderBank();
   if(activeTab==='thesaurus') renderThesaurus();
   if(activeTab==='stats') renderStats();
+  syncBeatDeckForSong();
 }
 
 /* ==================== WORD & RHYME STUDIO ==================== */
@@ -2784,6 +3069,7 @@ $('library').onclick=()=>{
     if(s.id===state.active) b.textContent='● '+s.title;
     const del=button('×',()=>{
       if(state.songs.length<=1) return;
+      deleteBeatBlob(s.id);
       state.songs=state.songs.filter(x=>x.id!==s.id);
       if(state.active===s.id) state.active=state.songs[0].id;
       save();$('library').onclick();render();
@@ -2800,6 +3086,7 @@ $('library').onclick=()=>{
   actions.append(
     button('＋ New song',createSong,'btn primary'),
     button('Import .txt / .json',triggerImport,'btn'),
+    button('AI Lyrics & Gemini Key',()=>openAiLyricsDialog(),'btn'),
     button('Backup Songbook (.json)',()=>{
       downloadFile(JSON.stringify(state,null,2),'barforge-songbook-backup.json','application/json');
     },'btn')
@@ -2985,6 +3272,1320 @@ function openExportDialog(){
 $('whole').onclick=openExportDialog;
 $('exportBtn').onclick=openExportDialog;
 
+/* ==================== BEAT & INSTRUMENTAL DECK (LOCAL MP3/WAV + EMBEDS) ==================== */
+const BEAT_DB_NAME='barforge-audio-v1';
+const BEAT_DB_STORE='beats';
+const beatBlobCache=new Map(); // songId -> { file, url, name, mimeType }
+let beatDbPromise=null;
+let beatDeckOpen=false;
+let beatBoundSongId=null;
+let beatBoundKey='';
+let beatSeeking=false;
+
+function openBeatDb(){
+  if(beatDbPromise) return beatDbPromise;
+  beatDbPromise=new Promise(resolve=>{
+    try{
+      if(typeof indexedDB==='undefined'){resolve(null);return}
+      const req=indexedDB.open(BEAT_DB_NAME,1);
+      req.onupgradeneeded=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains(BEAT_DB_STORE)){
+          db.createObjectStore(BEAT_DB_STORE,{keyPath:'songId'});
+        }
+      };
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>resolve(null);
+    }catch{resolve(null)}
+  });
+  return beatDbPromise;
+}
+
+async function saveBeatBlob(songId,file){
+  const prev=beatBlobCache.get(songId);
+  if(prev && prev.url){try{URL.revokeObjectURL(prev.url)}catch{}}
+  const url=URL.createObjectURL(file);
+  const entry={file,url,name:file.name||'Instrumental',mimeType:file.type||guessAudioMime(file.name)};
+  beatBlobCache.set(songId,entry);
+  const db=await openBeatDb();
+  if(!db) return entry;
+  await new Promise(resolve=>{
+    try{
+      const tx=db.transaction(BEAT_DB_STORE,'readwrite');
+      tx.objectStore(BEAT_DB_STORE).put({songId,blob:file,name:entry.name,mimeType:entry.mimeType,updated:Date.now()});
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>resolve();
+    }catch{resolve()}
+  });
+  return entry;
+}
+
+async function loadBeatBlob(songId){
+  if(beatBlobCache.has(songId)) return beatBlobCache.get(songId);
+  const db=await openBeatDb();
+  if(!db) return null;
+  const rec=await new Promise(resolve=>{
+    try{
+      const tx=db.transaction(BEAT_DB_STORE,'readonly');
+      const req=tx.objectStore(BEAT_DB_STORE).get(songId);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>resolve(null);
+    }catch{resolve(null)}
+  });
+  if(!rec || !rec.blob) return null;
+  const url=URL.createObjectURL(rec.blob);
+  const entry={file:rec.blob,url,name:rec.name||'Instrumental',mimeType:rec.mimeType||guessAudioMime(rec.name)};
+  beatBlobCache.set(songId,entry);
+  return entry;
+}
+
+async function deleteBeatBlob(songId){
+  const prev=beatBlobCache.get(songId);
+  if(prev && prev.url){try{URL.revokeObjectURL(prev.url)}catch{}}
+  beatBlobCache.delete(songId);
+  const db=await openBeatDb();
+  if(!db) return;
+  await new Promise(resolve=>{
+    try{
+      const tx=db.transaction(BEAT_DB_STORE,'readwrite');
+      tx.objectStore(BEAT_DB_STORE).delete(songId);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>resolve();
+    }catch{resolve()}
+  });
+}
+
+function guessAudioMime(name=''){
+  const ext=String(name).toLowerCase().split('.').pop();
+  const map={
+    mp3:'audio/mp3',
+    wav:'audio/wav',
+    wave:'audio/wav',
+    m4a:'audio/mp4',
+    mp4:'audio/mp4',
+    aac:'audio/aac',
+    ogg:'audio/ogg',
+    oga:'audio/ogg',
+    flac:'audio/flac',
+    aif:'audio/aiff',
+    aiff:'audio/aiff',
+    webm:'audio/webm',
+    opus:'audio/ogg'
+  };
+  return map[ext]||'audio/mp3';
+}
+
+function normalizeGeminiAudioMime(mime='',name=''){
+  const m=String(mime||'').toLowerCase().split(';')[0].trim();
+  if(m==='audio/mpeg'||m==='audio/mp3') return 'audio/mp3';
+  if(m==='audio/wav'||m==='audio/x-wav'||m==='audio/wave'||m==='audio/vnd.wave') return 'audio/wav';
+  if(m==='audio/aac'||m==='audio/x-aac') return 'audio/aac';
+  if(m==='audio/mp4'||m==='audio/x-m4a'||m==='audio/m4a') return 'audio/mp4';
+  if(m==='audio/ogg'||m==='application/ogg') return 'audio/ogg';
+  if(m==='audio/flac'||m==='audio/x-flac') return 'audio/flac';
+  if(m==='audio/aiff'||m==='audio/x-aiff') return 'audio/aiff';
+  if(m==='audio/webm') return 'audio/webm';
+  return guessAudioMime(name);
+}
+
+function fmtAudioTime(secs){
+  if(!Number.isFinite(secs)||secs<0) return '0:00';
+  const m=Math.floor(secs/60);
+  const s=Math.floor(secs%60);
+  return m+':'+String(s).padStart(2,'0');
+}
+
+function parseYouTubeId(raw){
+  try{
+    const u=new URL(raw);
+    const host=u.hostname.replace(/^www\./,'').toLowerCase();
+    let id='';
+    if(host==='youtu.be'){
+      id=u.pathname.split('/').filter(Boolean)[0]||'';
+    } else if(host==='youtube.com'||host==='m.youtube.com'||host==='music.youtube.com'||host==='youtube-nocookie.com'){
+      if(u.pathname==='/watch') id=u.searchParams.get('v')||'';
+      else if(u.pathname.startsWith('/shorts/')) id=u.pathname.split('/')[2]||'';
+      else if(u.pathname.startsWith('/embed/')) id=u.pathname.split('/')[2]||'';
+      else if(u.pathname.startsWith('/live/')) id=u.pathname.split('/')[2]||'';
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+  }catch{return null}
+}
+
+function parseMediaLink(rawInput){
+  const trimmed=String(rawInput||'').trim();
+  if(!trimmed) return null;
+  let normalized=trimmed;
+  if(!/^https?:\/\//i.test(normalized)) normalized='https://'+normalized;
+  let u;
+  try{u=new URL(normalized)}catch{return null}
+  if(u.protocol!=='http:'&&u.protocol!=='https:') return null;
+
+  const ytId=parseYouTubeId(u.href);
+  if(ytId){
+    return {
+      type:'youtube',
+      videoId:ytId,
+      url:`https://www.youtube.com/watch?v=${ytId}`,
+      embedUrl:`https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&playsinline=1&loop=1&playlist=${ytId}`,
+      title:`YouTube Beat (${ytId})`,
+      compact:false
+    };
+  }
+
+  const host=u.hostname.replace(/^www\./,'').toLowerCase();
+  if(host==='soundcloud.com'||host==='m.soundcloud.com'||host==='on.soundcloud.com'){
+    const cleanUrl=u.href;
+    const parts=u.pathname.split('/').filter(Boolean);
+    const label=parts.length>=2?`${parts[0]} / ${parts[1].replace(/-/g,' ')}`:'SoundCloud Instrumental';
+    return {
+      type:'soundcloud',
+      url:cleanUrl,
+      embedUrl:`https://w.soundcloud.com/player/?url=${encodeURIComponent(cleanUrl)}&color=%2315805d&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false`,
+      title:label,
+      compact:false
+    };
+  }
+
+  // Direct audio file link (.mp3, .wav, .m4a, .ogg, .flac, .aac, .webm) or generic direct stream
+  const pathName=u.pathname.split('/').pop()||'Direct Audio Link';
+  return {
+    type:'url',
+    url:u.href,
+    title:decodeURIComponent(pathName),
+    loop:true,
+    rate:1,
+    volume:0.85,
+    loopA:null,
+    loopB:null
+  };
+}
+
+function setBeatDeckOpen(open){
+  beatDeckOpen=Boolean(open);
+  $('beatDeck').hidden=!beatDeckOpen;
+  $('beatToggleBtn').setAttribute('aria-expanded',String(beatDeckOpen));
+}
+
+function updateBeatTopButton(){
+  const btn=$('beatToggleBtn');
+  const b=song().beat;
+  const audio=$('beatAudio');
+  const playing=Boolean(b && (b.type==='local'||b.type==='url') && audio && !audio.paused && audio.src);
+  btn.classList.toggle('beat-active',Boolean(b));
+  btn.classList.toggle('beat-playing',playing);
+}
+
+function updateBeatABVisual(){
+  const b=song().beat;
+  const audio=$('beatAudio');
+  const bar=$('beatAbBar');
+  const btnA=$('beatSetABtn');
+  const btnB=$('beatSetBBtn');
+  const clr=$('beatClearABBtn');
+  if(!b || (b.type!=='local'&&b.type!=='url')){
+    bar.hidden=true;clr.hidden=true;return;
+  }
+  const hasA=typeof b.loopA==='number';
+  const hasB=typeof b.loopB==='number';
+  btnA.classList.toggle('set',hasA);
+  btnB.classList.toggle('set',hasB);
+  btnA.textContent=hasA?`A ${fmtAudioTime(b.loopA)}`:'A';
+  btnB.textContent=hasB?`B ${fmtAudioTime(b.loopB)}`:'B';
+  clr.hidden=!(hasA||hasB);
+
+  const dur=audio.duration;
+  if(hasA && hasB && b.loopB>b.loopA && Number.isFinite(dur) && dur>0){
+    const leftPct=Math.max(0,Math.min(100,(b.loopA/dur)*100));
+    const widthPct=Math.max(0.5,Math.min(100-leftPct,((b.loopB-b.loopA)/dur)*100));
+    bar.style.left=leftPct+'%';
+    bar.style.width=widthPct+'%';
+    bar.hidden=false;
+  } else {
+    bar.hidden=true;
+  }
+}
+
+function updateLocalBeatPlayIcon(){
+  const audio=$('beatAudio');
+  const playing=Boolean(audio && !audio.paused && audio.src);
+  $('beatPlayBtn').innerHTML=iconSvg(playing?'pause':'play');
+  updateBeatTopButton();
+}
+
+async function syncBeatDeckForSong(forceReload=false){
+  const s=song();
+  const b=s.beat;
+  const key=b?`${s.id}|${b.type}|${b.url||''}|${b.title||''}|${b.compact?'1':'0'}`:`${s.id}|none`;
+  if(!forceReload && beatBoundSongId===s.id && beatBoundKey===key){
+    updateBeatTopButton();
+    return;
+  }
+  beatBoundSongId=s.id;
+  beatBoundKey=key;
+
+  const audio=$('beatAudio');
+  const localWrap=$('beatLocalWrap');
+  const embedWrap=$('beatEmbedWrap');
+  const emptyHint=$('beatEmptyHint');
+  const clearBtn=$('beatClearBtn');
+  const embedFrame=$('beatEmbedFrame');
+
+  // Reset playback if switching away from local audio
+  if(!b || (b.type!=='local'&&b.type!=='url')){
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+  }
+  if(!b || (b.type!=='youtube'&&b.type!=='soundcloud')){
+    embedFrame.replaceChildren();
+  }
+
+  if(!b){
+    localWrap.hidden=true;
+    embedWrap.hidden=true;
+    emptyHint.hidden=false;
+    clearBtn.hidden=true;
+    $('beatBadge').textContent='BEAT DECK';
+    $('beatUrlInput').value='';
+    updateLocalBeatPlayIcon();
+    return;
+  }
+
+  emptyHint.hidden=true;
+  clearBtn.hidden=false;
+
+  if(b.type==='local'||b.type==='url'){
+    embedWrap.hidden=true;
+    localWrap.hidden=false;
+    $('beatBadge').textContent=b.type==='local'?'OFFLINE BEAT':'AUDIO URL';
+    $('beatTrackTitle').textContent=b.title||'Instrumental';
+    $('beatUrlInput').value=b.type==='url'?(b.url||''):'';
+    $('beatDetectBpmBtn').hidden=(b.type!=='local');
+
+    let srcUrl='';
+    if(b.type==='local'){
+      const cached=await loadBeatBlob(s.id);
+      if(s.id!==song().id) return; // Song changed while loading
+      if(cached && cached.url){
+        srcUrl=cached.url;
+      } else {
+        $('beatTrackTitle').textContent=(b.title||'Beat')+' (re-upload file on this device)';
+      }
+    } else {
+      srcUrl=b.url||'';
+    }
+
+    if(srcUrl && audio.src!==srcUrl){
+      audio.src=srcUrl;
+    }
+    audio.loop=b.loop!==false;
+    audio.playbackRate=Number(b.rate)||1;
+    audio.volume=typeof b.volume==='number'?b.volume:0.85;
+    $('beatLoopBtn').setAttribute('aria-pressed',String(audio.loop));
+    $('beatSpeed').value=String(audio.playbackRate);
+    $('beatVol').value=String(audio.volume);
+    $('beatSeek').value='0';
+    $('beatCurTime').textContent='0:00';
+    $('beatDurTime').textContent=Number.isFinite(audio.duration)?fmtAudioTime(audio.duration):'0:00';
+    updateBeatABVisual();
+    updateLocalBeatPlayIcon();
+    return;
+  }
+
+  // Embedded YouTube or SoundCloud instrumental
+  localWrap.hidden=true;
+  embedWrap.hidden=false;
+  const isYt=b.type==='youtube';
+  $('beatBadge').textContent=isYt?'YOUTUBE BEAT':'SOUNDCLOUD';
+  $('beatEmbedTitle').textContent=b.title||(isYt?'YouTube Instrumental':'SoundCloud Instrumental');
+  $('beatEmbedNote').textContent=isYt
+    ? 'Plays inline · AI lyric extraction supported'
+    : 'Plays inline via SoundCloud widget';
+  $('beatUrlInput').value=b.url||'';
+  const extLink=$('beatEmbedExt');
+  extLink.href=b.url||'#';
+  extLink.dataset.external=b.url||'';
+
+  const compact=Boolean(b.compact);
+  $('beatEmbedCompactBtn').setAttribute('aria-pressed',String(compact));
+  embedFrame.className='beat-embed-frame '+(isYt?'yt':'sc')+(compact?' compact':'');
+
+  // Avoid recreating iframe if same embed URL is already mounted
+  const curIframe=embedFrame.querySelector('iframe');
+  if(!curIframe || curIframe.src!==b.embedUrl){
+    const iframe=document.createElement('iframe');
+    iframe.src=b.embedUrl;
+    iframe.title=b.title||'Instrumental Player';
+    iframe.allow='autoplay; encrypted-media; picture-in-picture';
+    iframe.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+    iframe.allowFullscreen=true;
+    embedFrame.replaceChildren(iframe);
+  }
+  updateBeatTopButton();
+}
+
+async function attachLocalBeatFile(file,openDeck=true){
+  if(!file) return;
+  const s=song();
+  const entry=await saveBeatBlob(s.id,file);
+  s.beat={
+    type:'local',
+    title:file.name.replace(/\.[^.]+$/,'')||file.name,
+    fileName:file.name,
+    mimeType:entry.mimeType,
+    loop:true,
+    rate:1,
+    volume:Number($('beatVol').value)||0.85,
+    loopA:null,
+    loopB:null
+  };
+  save();
+  if(openDeck) setBeatDeckOpen(true);
+  await syncBeatDeckForSong(true);
+  info(`Loaded offline beat “${s.beat.title}”. Press Play or Alt+P while writing.`);
+}
+
+async function attachBeatLink(rawUrl){
+  const parsed=parseMediaLink(rawUrl);
+  if(!parsed){
+    info('Please enter a valid YouTube, SoundCloud, or direct MP3/WAV link.');
+    return false;
+  }
+  const s=song();
+  if(s.beat && s.beat.type==='local') await deleteBeatBlob(s.id);
+  s.beat=parsed;
+  save();
+  setBeatDeckOpen(true);
+  await syncBeatDeckForSong(true);
+  info(
+    parsed.type==='youtube'
+      ? 'Loaded YouTube instrumental! Press play in the mini-player (or click Extract Lyrics).'
+      : parsed.type==='soundcloud'
+        ? 'Loaded SoundCloud instrumental!'
+        : `Loaded audio link “${parsed.title}”.`
+  );
+  return true;
+}
+
+async function detectBeatBpm(){
+  const s=song();
+  if(!s.beat || s.beat.type!=='local'){
+    info('Upload a local MP3/WAV beat to auto-detect BPM.');
+    return;
+  }
+  const entry=await loadBeatBlob(s.id);
+  if(!entry || !entry.file){
+    info('Re-upload the audio file on this device to detect BPM.');
+    return;
+  }
+  const btn=$('beatDetectBpmBtn');
+  const origLabel=btn.textContent;
+  btn.disabled=true;
+  btn.textContent='Scanning…';
+  try{
+    const buf=await entry.file.arrayBuffer();
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    const decCtx=new Ctx();
+    const decoded=await decCtx.decodeAudioData(buf.slice(0));
+    try{decCtx.close()}catch{}
+
+    const sr=decoded.sampleRate;
+    const maxSec=Math.min(30,decoded.duration);
+    const startSec=decoded.duration>40?Math.min(15,(decoded.duration-maxSec)/2):0;
+    const frameCount=Math.floor(maxSec*sr);
+    const startSample=Math.floor(startSec*sr);
+
+    const OffCtx=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+    const offline=new OffCtx(1,frameCount,sr);
+    const monoBuf=offline.createBuffer(1,frameCount,sr);
+    const out=monoBuf.getChannelData(0);
+    const ch0=decoded.getChannelData(0);
+    const ch1=decoded.numberOfChannels>1?decoded.getChannelData(1):null;
+    for(let i=0;i<frameCount;i++){
+      const idx=startSample+i;
+      out[i]=ch1?(ch0[idx]+ch1[idx])*0.5:ch0[idx];
+    }
+
+    const src=offline.createBufferSource();
+    src.buffer=monoBuf;
+    const filter=offline.createBiquadFilter();
+    filter.type='lowpass';
+    filter.frequency.value=150;
+    src.connect(filter);
+    filter.connect(offline.destination);
+    src.start(0);
+
+    const rendered=await offline.startRendering();
+    const data=rendered.getChannelData(0);
+
+    // Compute short-window RMS energy (~23ms steps)
+    const hop=Math.max(256,Math.floor(sr/43));
+    const energies=[];
+    for(let i=0;i<data.length-hop;i+=hop){
+      let sum=0;
+      for(let j=0;j<hop;j++){const v=data[i+j];sum+=v*v}
+      energies.push(Math.sqrt(sum/hop));
+    }
+
+    // Dynamic threshold peak picking
+    const sorted=energies.slice().sort((a,b)=>a-b);
+    const threshold=sorted[Math.floor(sorted.length*0.82)]||0.05;
+    const minPeakGap=Math.floor(0.24*sr/hop); // max ~250 BPM
+    const peaks=[];
+    for(let i=1;i<energies.length-1;i++){
+      if(energies[i]>threshold && energies[i]>=energies[i-1] && energies[i]>=energies[i+1]){
+        if(!peaks.length || i-peaks[peaks.length-1]>=minPeakGap) peaks.push(i);
+      }
+    }
+
+    // Build tempo histogram from inter-peak intervals (folded into 70–175 BPM)
+    const hist=new Map();
+    for(let i=0;i<peaks.length;i++){
+      for(let j=1;j<=8 && i+j<peaks.length;j++){
+        const dt=((peaks[i+j]-peaks[i])*hop)/sr;
+        if(dt<=0.25 || dt>2.5) continue;
+        let bpm=60/dt;
+        while(bpm<70) bpm*=2;
+        while(bpm>175) bpm/=2;
+        const rounded=Math.round(bpm);
+        hist.set(rounded,(hist.get(rounded)||0)+1);
+        hist.set(rounded-1,(hist.get(rounded-1)||0)+0.4);
+        hist.set(rounded+1,(hist.get(rounded+1)||0)+0.4);
+      }
+    }
+
+    let bestBpm=0, bestScore=0;
+    for(const [bpm,sc] of hist.entries()){
+      if(sc>bestScore){bestScore=sc;bestBpm=bpm}
+    }
+    if(bestBpm>=60 && bestBpm<=220){
+      song().bpm=bestBpm;
+      $('bpmInput').value=bestBpm;
+      save();
+      updateSongMeta();
+      if(metroRunning) startMetro();
+      info(`Detected ~${bestBpm} BPM and synced song tempo.`);
+    } else {
+      info('Could not lock onto a clear drum pulse — try Tap Tempo.');
+    }
+  }catch{
+    info('Could not decode audio for BPM detection on this browser.');
+  }finally{
+    btn.disabled=false;
+    btn.textContent=origLabel;
+  }
+}
+
+// Beat Deck event listeners
+$('beatToggleBtn').onclick=()=>setBeatDeckOpen(!beatDeckOpen);
+$('beatHideBtn').onclick=()=>setBeatDeckOpen(false);
+$('beatUploadBtn').onclick=()=>$('beatFileInput').click();
+$('beatFileInput').onchange=async e=>{
+  const f=e.target.files?.[0];
+  e.target.value='';
+  if(f) await attachLocalBeatFile(f,true);
+};
+$('beatUrlForm').onsubmit=async e=>{
+  e.preventDefault();
+  await attachBeatLink($('beatUrlInput').value);
+};
+$('beatClearBtn').onclick=async()=>{
+  const s=song();
+  if(s.beat && s.beat.type==='local') await deleteBeatBlob(s.id);
+  s.beat=null;
+  save();
+  await syncBeatDeckForSong(true);
+  info('Removed instrumental from this song.');
+};
+
+const beatAudioEl=$('beatAudio');
+$('beatPlayBtn').onclick=()=>{
+  if(!beatAudioEl.src){
+    $('beatFileInput').click();
+    return;
+  }
+  if(beatAudioEl.paused){
+    beatAudioEl.play().catch(()=>info('Tap Play again to start audio playback.'));
+  } else {
+    beatAudioEl.pause();
+  }
+};
+beatAudioEl.onplay=updateLocalBeatPlayIcon;
+beatAudioEl.onpause=updateLocalBeatPlayIcon;
+beatAudioEl.onended=updateLocalBeatPlayIcon;
+beatAudioEl.onloadedmetadata=()=>{
+  $('beatDurTime').textContent=fmtAudioTime(beatAudioEl.duration);
+  updateBeatABVisual();
+};
+beatAudioEl.ontimeupdate=()=>{
+  const b=song().beat;
+  if(b && typeof b.loopA==='number' && typeof b.loopB==='number' && b.loopB>b.loopA){
+    if(beatAudioEl.currentTime>=b.loopB){
+      beatAudioEl.currentTime=b.loopA;
+    }
+  }
+  if(!beatSeeking && Number.isFinite(beatAudioEl.duration) && beatAudioEl.duration>0){
+    $('beatSeek').value=String(Math.round((beatAudioEl.currentTime/beatAudioEl.duration)*1000));
+    $('beatCurTime').textContent=fmtAudioTime(beatAudioEl.currentTime);
+  }
+};
+beatAudioEl.onerror=()=>{
+  if(beatAudioEl.src) info('Could not play this audio source. Try uploading the MP3/WAV file directly.');
+};
+
+$('beatSeek').oninput=()=>{
+  beatSeeking=true;
+  if(Number.isFinite(beatAudioEl.duration) && beatAudioEl.duration>0){
+    const t=(Number($('beatSeek').value)/1000)*beatAudioEl.duration;
+    $('beatCurTime').textContent=fmtAudioTime(t);
+  }
+};
+$('beatSeek').onchange=()=>{
+  if(Number.isFinite(beatAudioEl.duration) && beatAudioEl.duration>0){
+    beatAudioEl.currentTime=(Number($('beatSeek').value)/1000)*beatAudioEl.duration;
+  }
+  beatSeeking=false;
+};
+$('beatLoopBtn').onclick=()=>{
+  const b=song().beat;
+  if(!b) return;
+  b.loop=!(b.loop!==false);
+  beatAudioEl.loop=b.loop;
+  $('beatLoopBtn').setAttribute('aria-pressed',String(b.loop));
+  save();
+};
+$('beatSetABtn').onclick=()=>{
+  const b=song().beat;
+  if(!b || !beatAudioEl.src) return;
+  b.loopA=Number(beatAudioEl.currentTime.toFixed(2));
+  if(typeof b.loopB==='number' && b.loopB<=b.loopA) b.loopB=null;
+  save();
+  updateBeatABVisual();
+  info(`Loop point A set at ${fmtAudioTime(b.loopA)}.`);
+};
+$('beatSetBBtn').onclick=()=>{
+  const b=song().beat;
+  if(!b || !beatAudioEl.src) return;
+  const now=Number(beatAudioEl.currentTime.toFixed(2));
+  if(typeof b.loopA!=='number') b.loopA=0;
+  if(now<=b.loopA+0.3){
+    info('Move further past point A before setting point B.');
+    return;
+  }
+  b.loopB=now;
+  beatAudioEl.currentTime=b.loopA;
+  save();
+  updateBeatABVisual();
+  info(`Looping section ${fmtAudioTime(b.loopA)} – ${fmtAudioTime(b.loopB)}.`);
+};
+$('beatClearABBtn').onclick=()=>{
+  const b=song().beat;
+  if(!b) return;
+  b.loopA=null;b.loopB=null;
+  save();
+  updateBeatABVisual();
+  info('Cleared A–B section loop.');
+};
+$('beatSpeed').onchange=e=>{
+  const r=Number(e.target.value)||1;
+  beatAudioEl.playbackRate=r;
+  if(song().beat){song().beat.rate=r;save()}
+};
+$('beatVol').oninput=e=>{
+  const v=Number(e.target.value);
+  beatAudioEl.volume=v;
+  if(song().beat){song().beat.volume=v;save()}
+};
+$('beatDetectBpmBtn').onclick=detectBeatBpm;
+$('beatEmbedCompactBtn').onclick=()=>{
+  const b=song().beat;
+  if(!b) return;
+  b.compact=!b.compact;
+  save();
+  syncBeatDeckForSong(true);
+};
+
+// Drag & drop audio files onto the Beat Deck (or window)
+const beatDeckEl=$('beatDeck');
+beatDeckEl.addEventListener('dragover',e=>{
+  e.preventDefault();
+  beatDeckEl.classList.add('drag-over');
+});
+beatDeckEl.addEventListener('dragleave',()=>beatDeckEl.classList.remove('drag-over'));
+beatDeckEl.addEventListener('drop',async e=>{
+  e.preventDefault();
+  beatDeckEl.classList.remove('drag-over');
+  const f=e.dataTransfer?.files?.[0];
+  if(f && (f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac|webm)$/i.test(f.name))){
+    await attachLocalBeatFile(f,true);
+  }
+});
+
+/* ==================== GEMINI BYOK AI LYRICS EXTRACTION & AUTO-SECTIONING ==================== */
+const KEY_GEMINI='totzy.barforge.gemini.1';
+const GEMINI_DEFAULT_MODEL='gemini-helium';
+const GEMINI_INLINE_MAX_BYTES=14*1024*1024; // 14 MB raw (~18.7 MB base64, safely under 20 MB inline limit)
+
+function loadGeminiConfig(){
+  try{
+    const raw=localStorage.getItem(KEY_GEMINI);
+    if(raw){
+      const cfg=JSON.parse(raw);
+      return {
+        apiKey:typeof cfg.apiKey==='string'?cfg.apiKey.trim():'',
+        model:typeof cfg.model==='string'&&cfg.model?cfg.model:GEMINI_DEFAULT_MODEL
+      };
+    }
+  }catch{}
+  return {apiKey:'',model:GEMINI_DEFAULT_MODEL};
+}
+
+function saveGeminiConfig(cfg){
+  try{
+    localStorage.setItem(KEY_GEMINI,JSON.stringify({
+      apiKey:String(cfg.apiKey||'').trim(),
+      model:String(cfg.model||GEMINI_DEFAULT_MODEL)
+    }));
+    return true;
+  }catch{return false}
+}
+
+async function blobToBase64(blob){
+  const buf=await blob.arrayBuffer();
+  const bytes=new Uint8Array(buf);
+  const chunk=0x8000;
+  let binary='';
+  for(let i=0;i<bytes.length;i+=chunk){
+    binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
+  }
+  return btoa(binary);
+}
+
+async function uploadToGeminiFiles(apiKey,blob,mimeType,displayName,onProgress){
+  if(onProgress) onProgress('Uploading large audio file to Gemini Files API…');
+  const startRes=await fetch('https://generativelanguage.googleapis.com/upload/v1beta/files',{
+    method:'POST',
+    headers:{
+      'x-goog-api-key':apiKey,
+      'X-Goog-Upload-Protocol':'resumable',
+      'X-Goog-Upload-Command':'start',
+      'X-Goog-Upload-Header-Content-Length':String(blob.size),
+      'X-Goog-Upload-Header-Content-Type':mimeType,
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify({file:{display_name:displayName||'barforge-audio'}})
+  });
+  if(!startRes.ok){
+    const errTxt=await startRes.text().catch(()=>'');
+    throw new Error(formatGeminiError(startRes.status,errTxt));
+  }
+  const uploadUrl=startRes.headers.get('x-goog-upload-url')||startRes.headers.get('X-Goog-Upload-URL');
+  if(!uploadUrl) throw new Error('Gemini upload did not return an upload URL.');
+
+  if(onProgress) onProgress('Transferring audio bytes…');
+  const upRes=await fetch(uploadUrl,{
+    method:'POST',
+    headers:{
+      'X-Goog-Upload-Offset':'0',
+      'X-Goog-Upload-Command':'upload, finalize',
+      'Content-Type':mimeType
+    },
+    body:blob
+  });
+  if(!upRes.ok){
+    const errTxt=await upRes.text().catch(()=>'');
+    throw new Error(formatGeminiError(upRes.status,errTxt));
+  }
+  const upJson=await upRes.json();
+  const fileInfo=upJson.file||upJson;
+  if(!fileInfo || !fileInfo.uri || !fileInfo.name) throw new Error('Unexpected Gemini file upload response.');
+
+  // Poll until ACTIVE (audio files are usually active immediately or within a few seconds)
+  let stateStr=fileInfo.state||'ACTIVE';
+  for(let attempt=0;attempt<20 && stateStr==='PROCESSING';attempt++){
+    if(onProgress) onProgress('Processing audio on Gemini…');
+    await new Promise(r=>setTimeout(r,2000));
+    const stRes=await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileInfo.name}`,{
+      headers:{'x-goog-api-key':apiKey}
+    });
+    if(stRes.ok){
+      const stJson=await stRes.json();
+      stateStr=(stJson.file||stJson).state||'ACTIVE';
+    }
+  }
+  if(stateStr==='FAILED') throw new Error('Gemini could not process this audio file.');
+  return {uri:fileInfo.uri,name:fileInfo.name,mimeType};
+}
+
+async function deleteGeminiFile(apiKey,fileName){
+  if(!fileName) return;
+  try{
+    await fetch(`https://generativelanguage.googleapis.com/v1beta/${fileName}`,{
+      method:'DELETE',
+      headers:{'x-goog-api-key':apiKey}
+    });
+  }catch{}
+}
+
+function formatGeminiError(status,bodyText){
+  let detail='';
+  try{
+    const parsed=JSON.parse(bodyText);
+    detail=parsed?.error?.message||parsed?.message||'';
+  }catch{detail=String(bodyText||'').slice(0,180)}
+  if(status===400) return `Gemini rejected the request${detail?': '+detail:'. Check the audio file or YouTube URL.'}`;
+  if(status===401||status===403) return `Invalid or unauthorized Gemini API key${detail?' ('+detail+')':''}. Double-check your key in Google AI Studio.`;
+  if(status===429) return 'Gemini API rate limit or quota reached. Wait a moment or check your Google AI Studio quota.';
+  return `Gemini API error (${status})${detail?': '+detail:''}`;
+}
+
+function extractInteractionText(respJson){
+  if(typeof respJson?.output_text==='string' && respJson.output_text.trim()) return respJson.output_text;
+  if(Array.isArray(respJson?.steps)){
+    const chunks=[];
+    for(const step of respJson.steps){
+      if(step?.type==='model_output' && Array.isArray(step.content)){
+        for(const item of step.content){
+          if(item?.type==='text' && typeof item.text==='string') chunks.push(item.text);
+        }
+      }
+    }
+    if(chunks.length) return chunks.join('\n');
+  }
+  if(Array.isArray(respJson?.outputs)){
+    const chunks=[];
+    for(const item of respJson.outputs){
+      if(item?.type==='text' && typeof item.text==='string') chunks.push(item.text);
+    }
+    if(chunks.length) return chunks.join('\n');
+  }
+  return '';
+}
+
+async function extractLyricsWithGemini({apiKey,model,file,fileName,mimeType,youtubeUrl,onProgress}){
+  if(!apiKey) throw new Error('Add your Gemini API key first.');
+  let uploadedName=null;
+  try{
+    let mediaPart=null;
+    if(file){
+      const normMime=normalizeGeminiAudioMime(mimeType||file.type,fileName||file.name);
+      if(file.size>GEMINI_INLINE_MAX_BYTES){
+        const up=await uploadToGeminiFiles(apiKey,file,normMime,fileName||file.name,onProgress);
+        uploadedName=up.name;
+        mediaPart={type:'audio',uri:up.uri,mime_type:up.mimeType};
+      } else {
+        if(onProgress) onProgress('Preparing audio for Gemini…');
+        const b64=await blobToBase64(file);
+        mediaPart={type:'audio',data:b64,mime_type:normMime};
+      }
+    } else if(youtubeUrl){
+      const ytId=parseYouTubeId(youtubeUrl);
+      if(!ytId) throw new Error('Enter a valid public YouTube link.');
+      mediaPart={type:'video',uri:`https://www.youtube.com/watch?v=${ytId}`,mime_type:'video/mp4'};
+    } else {
+      throw new Error('Choose an MP3/WAV file or paste a YouTube link.');
+    }
+
+    if(onProgress) onProgress(`Listening & sectioning lyrics with ${model}…`);
+    const prompt=
+      'Listen carefully to the full song/audio track. '+
+      'Transcribe all sung or rapped lyrics verbatim bar-by-bar (one lyrical bar per line) and organize them into clean song sections '+
+      'such as Intro, Verse 1, Pre-Chorus, Hook, Chorus, Verse 2, Bridge, Outro. '+
+      'Preserve the artist’s exact phrasing, contractions, slang, and repetitions without summarizing. '+
+      'Also estimate the song tempo (detected_bpm as an integer between 40 and 220, or 0 if unsure), musical key (e.g. Am, C, F#m, or empty string), and a short song title if recognizable. '+
+      'If the audio is purely instrumental with no discernible vocals/lyrics, return an empty sections array.';
+
+    const body={
+      model:model||GEMINI_DEFAULT_MODEL,
+      store:false,
+      input:[
+        mediaPart,
+        {type:'text',text:prompt}
+      ],
+      response_format:{
+        type:'text',
+        mime_type:'application/json',
+        schema:{
+          type:'object',
+          properties:{
+            title:{type:'string'},
+            detected_bpm:{type:'integer'},
+            detected_key:{type:'string'},
+            sections:{
+              type:'array',
+              items:{
+                type:'object',
+                properties:{
+                  name:{type:'string'},
+                  lines:{type:'array',items:{type:'string'}}
+                },
+                required:['name','lines']
+              }
+            }
+          },
+          required:['sections']
+        }
+      }
+    };
+
+    const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
+      method:'POST',
+      headers:{
+        'x-goog-api-key':apiKey,
+        'Content-Type':'application/json',
+        'Api-Revision':'2026-05-20'
+      },
+      body:JSON.stringify(body)
+    });
+
+    if(!res.ok){
+      const errTxt=await res.text().catch(()=>'');
+      throw new Error(formatGeminiError(res.status,errTxt));
+    }
+
+    const json=await res.json();
+    let rawText=extractInteractionText(json).trim();
+    rawText=rawText.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
+    if(!rawText) throw new Error('Gemini returned an empty response. Try again or switch model.');
+
+    let parsed;
+    try{parsed=JSON.parse(rawText)}catch{
+      throw new Error('Could not parse structured lyrics from Gemini response. Try again.');
+    }
+
+    const cleanSecs=[];
+    for(const sec of (Array.isArray(parsed.sections)?parsed.sections:[])){
+      const name=String(sec?.name||'Verse').trim()||'Verse';
+      const lines=(Array.isArray(sec?.lines)?sec.lines:[])
+        .map(l=>String(l||'').trim())
+        .filter(Boolean);
+      if(lines.length) cleanSecs.push({name,text:lines.join('\n')});
+    }
+
+    return {
+      title:String(parsed.title||'').trim(),
+      bpm:Number.isFinite(Number(parsed.detected_bpm)) && Number(parsed.detected_bpm)>=40 && Number(parsed.detected_bpm)<=220
+        ? Math.round(Number(parsed.detected_bpm))
+        : 0,
+      key:String(parsed.detected_key||'').trim(),
+      sections:cleanSecs
+    };
+  }finally{
+    if(uploadedName) await deleteGeminiFile(apiKey,uploadedName);
+  }
+}
+
+// Offline Auto-Sectioner (no API key required): detects [Section] headers, repeated Choruses/Hooks, and stanza splits
+function autoSectionRawLyricsOffline(rawText){
+  const clean=String(rawText||'').replace(/\r\n/g,'\n').trim();
+  if(!clean) return [];
+
+  // 1. If explicit [Section] headers already exist, respect them
+  const headerRe=/^\s*(?:\[([^\]]+)\]|((?:intro|verse|pre-?chorus|hook|chorus|bridge|outro|refrain|interlude)(?:\s+\d+)?)\s*:?)\s*$/i;
+  const rawLines=clean.split('\n');
+  let hasHeaders=false;
+  for(const l of rawLines){if(headerRe.test(l)){hasHeaders=true;break}}
+  if(hasHeaders){
+    const out=[];
+    let cur=null;
+    for(const l of rawLines){
+      const m=l.match(headerRe);
+      if(m){
+        cur={name:(m[1]||m[2]).trim(),lines:[]};
+        out.push(cur);
+      } else {
+        if(!cur){cur={name:'Verse 1',lines:[]};out.push(cur)}
+        cur.lines.push(l);
+      }
+    }
+    return out
+      .map(s=>({name:s.name,text:s.lines.join('\n').trim()}))
+      .filter(s=>s.text);
+  }
+
+  // 2. Split by blank lines into stanzas (or chunk long unspaced text into 8-bar blocks)
+  let blocks=clean.split(/\n\s*\n+/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length);
+  if(blocks.length===1 && blocks[0].length>12){
+    const lines=blocks[0];
+    blocks=[];
+    const chunkSize=lines.length>=24?8:4;
+    for(let i=0;i<lines.length;i+=chunkSize) blocks.push(lines.slice(i,i+chunkSize));
+  }
+
+  // Detect repeated blocks -> Chorus / Hook
+  const normBlock=lines=>lines.map(l=>l.toLowerCase().replace(/[^a-z0-9\s]/g,'').trim()).join('|');
+  const counts=new Map();
+  blocks.forEach(b=>{
+    const k=normBlock(b);
+    counts.set(k,(counts.get(k)||0)+1);
+  });
+
+  let verseNum=1, chorusCount=0;
+  return blocks.map((b,idx)=>{
+    const k=normBlock(b);
+    let name='';
+    if((counts.get(k)||0)>=2){
+      chorusCount++;
+      name=b.length<=4?'Hook':'Chorus';
+    } else if(idx===0 && b.length<=3 && blocks.length>=3){
+      name='Intro';
+    } else if(idx===blocks.length-1 && b.length<=4 && blocks.length>=4){
+      name='Outro';
+    } else if(chorusCount>=2 && idx===blocks.length-2 && b.length<=6){
+      name='Bridge';
+    } else {
+      name='Verse '+(verseNum++);
+    }
+    return {name,text:b.join('\n')};
+  });
+}
+
+function applyExtractedSections(result,modeAction,sourceMeta){
+  if(!result || !result.sections.length) return;
+  const makeSecs=()=>result.sections.map(sec=>part(sec.name,sec.text));
+
+  if(modeAction==='new'){
+    const title=result.title||sourceMeta?.title||'Extracted Song';
+    const ns=newSong(title);
+    ns.sections=makeSecs();
+    ns.active=ns.sections[0].id;
+    if(result.bpm) ns.bpm=result.bpm;
+    if(result.key && Array.from($('songKey').options).some(o=>o.value===result.key)) ns.key=result.key;
+    state.songs.unshift(ns);
+    state.active=ns.id;
+    save();
+    close();
+    render();
+    if(sourceMeta?.file){
+      attachLocalBeatFile(sourceMeta.file,true);
+    } else if(sourceMeta?.youtubeUrl){
+      attachBeatLink(sourceMeta.youtubeUrl);
+    }
+    info(`Created “${ns.title}” with ${ns.sections.length} auto-sectioned parts.`);
+    return;
+  }
+
+  const s=song();
+  if(modeAction==='replace'){
+    // Auto-save safety draft before replacing
+    const hasExisting=s.sections.some(p=>p.text.trim());
+    if(hasExisting){
+      s.snapshots.unshift({
+        id:uid(),
+        label:'Before AI import',
+        ts:Date.now(),
+        sections:s.sections.map(p=>({id:p.id,name:p.name,text:p.text,collapsed:false}))
+      });
+      if(s.snapshots.length>20) s.snapshots.pop();
+    }
+    s.sections=makeSecs();
+    s.active=s.sections[0].id;
+    if(result.bpm) s.bpm=result.bpm;
+    if(result.key && Array.from($('songKey').options).some(o=>o.value===result.key)) s.key=result.key;
+    save();
+    close();
+    render();
+    if(sourceMeta?.file && !s.beat){
+      attachLocalBeatFile(sourceMeta.file,true);
+    } else if(sourceMeta?.youtubeUrl && !s.beat){
+      attachBeatLink(sourceMeta.youtubeUrl);
+    }
+    info(`Loaded ${s.sections.length} extracted sections (previous lyrics backed up in Drafts).`);
+    return;
+  }
+
+  // Append sections
+  const added=makeSecs();
+  s.sections.push(...added);
+  s.active=added[0].id;
+  save();
+  close();
+  render();
+  scrollToSection(added[0].id);
+  info(`Appended ${added.length} extracted sections to “${s.title}”.`);
+}
+
+function openAiLyricsDialog(initialTab='extract'){
+  const box=dialog('AI Lyrics & Auto-Section');
+  let curTab=initialTab; // 'extract' | 'offline' | 'key'
+  let pickedFile=null;
+  let lastResult=null;
+  let lastSourceMeta=null;
+
+  const tabs=make('div','ai-tabs');
+  const tabExtract=button('Audio / YouTube → Lyrics',()=>{curTab='extract';renderBody()},'ai-tab');
+  const tabOffline=button('Auto-Section Text (Offline)',()=>{curTab='offline';renderBody()},'ai-tab');
+  const tabKey=button('Gemini API Key',()=>{curTab='key';renderBody()},'ai-tab');
+  tabs.append(tabExtract,tabOffline,tabKey);
+
+  const body=make('div');
+  box.append(tabs,body);
+
+  function renderPreview(container,res,sourceMeta){
+    const prevWrap=make('div');
+    const summary=make('div','ai-status');
+    if(!res.sections.length){
+      summary.textContent='No vocals were detected — this sounds like an instrumental track! You can load it in the Beat Deck to write over it.';
+      prevWrap.append(summary);
+      container.append(prevWrap);
+      return;
+    }
+    const metaParts=[`${res.sections.length} section${res.sections.length===1?'':'s'}`];
+    if(res.title) metaParts.unshift(`“${res.title}”`);
+    if(res.bpm) metaParts.push(`~${res.bpm} BPM`);
+    if(res.key) metaParts.push(`Key: ${res.key}`);
+    summary.textContent='Ready to import: '+metaParts.join(' · ');
+
+    const list=make('div','ai-preview-list');
+    for(const sec of res.sections){
+      const card=make('div','ai-sec-preview');
+      card.append(make('strong','',`[${sec.name}]`),make('pre','',sec.text));
+      list.append(card);
+    }
+
+    const act=make('div','actions');
+    act.append(
+      button('Create New Song',()=>applyExtractedSections(res,'new',sourceMeta),'btn primary'),
+      button('Replace Current Song',()=>applyExtractedSections(res,'replace',sourceMeta),'btn'),
+      button('Append Sections',()=>applyExtractedSections(res,'append',sourceMeta),'btn')
+    );
+    prevWrap.append(summary,list,act);
+    container.append(prevWrap);
+  }
+
+  function renderBody(){
+    tabExtract.setAttribute('aria-pressed',String(curTab==='extract'));
+    tabOffline.setAttribute('aria-pressed',String(curTab==='offline'));
+    tabKey.setAttribute('aria-pressed',String(curTab==='key'));
+    body.replaceChildren();
+
+    const cfg=loadGeminiConfig();
+
+    if(curTab==='key'){
+      const card=make('div','ai-box');
+      card.append(
+        make('strong','','Bring Your Own Gemini API Key (BYOK)'),
+        make('p','help','Your key is saved privately on this device only (never included in Songbook .json backups) and talks directly to Google’s Gemini API only when you click Extract Lyrics.')
+      );
+      const linkP=make('p','help');
+      linkP.innerHTML='Need a key? Create one free in <a class="credit-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" data-external="https://aistudio.google.com/apikey">Google AI Studio ↗</a>.';
+      card.append(linkP);
+
+      const lab=make('label','fieldlabel','Gemini API Key');
+      const keyRow=make('div','ai-key-row');
+      const inp=make('input','field');
+      inp.type='password';
+      inp.placeholder='AIza…';
+      inp.value=cfg.apiKey;
+      inp.autocomplete='off';
+      inp.spellcheck=false;
+      const toggleShow=button('Show',()=>{
+        const hidden=inp.type==='password';
+        inp.type=hidden?'text':'password';
+        toggleShow.textContent=hidden?'Hide':'Show';
+      },'btn sm');
+      keyRow.append(inp,toggleShow);
+
+      const modLab=make('label','fieldlabel','Gemini Model');
+      const modSel=make('select');
+      [
+        ['gemini-helium','Gemini Helium (Recommended — fast & accurate)'],
+        ['gemini-4-neon','Gemini 4 Neon (Higher reasoning for dense/fast bars)'],
+        ['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (Fastest & lowest cost)']
+      ].forEach(([val,lbl])=>{
+        const o=make('option','',lbl);
+        o.value=val;
+        if(cfg.model===val) o.selected=true;
+        modSel.append(o);
+      });
+
+      const statusEl=make('div','ai-status');
+      statusEl.hidden=true;
+
+      const act=make('div','actions');
+      act.append(
+        button('Save Key',()=>{
+          saveGeminiConfig({apiKey:inp.value.trim(),model:modSel.value});
+          statusEl.className='ai-status';
+          statusEl.textContent=inp.value.trim()?'Saved Gemini API key on this device.':'Cleared API key.';
+          statusEl.hidden=false;
+        },'btn primary'),
+        button('Clear Key',()=>{
+          inp.value='';
+          saveGeminiConfig({apiKey:'',model:modSel.value});
+          statusEl.className='ai-status';
+          statusEl.textContent='Removed saved API key from this device.';
+          statusEl.hidden=false;
+        },'btn'),
+        button('Back to Extract →',()=>{curTab='extract';renderBody()},'btn')
+      );
+
+      card.append(lab,keyRow,modLab,modSel,act,statusEl);
+      body.append(card);
+      return;
+    }
+
+    if(curTab==='offline'){
+      body.append(make('p','help','Paste unsectioned lyrics below to automatically detect repeated Hooks/Choruses and split Verses 100% offline — no API key needed.'));
+      const ta=make('textarea','plainarea');
+      ta.placeholder='Paste raw lyrics here…\n\nSeparate sections with blank lines or [Verse] / [Chorus] headers.';
+      const resWrap=make('div');
+      const act=make('div','actions');
+      act.append(button('Auto-Section Lyrics',()=>{
+        const secs=autoSectionRawLyricsOffline(ta.value);
+        resWrap.replaceChildren();
+        if(!secs.length){
+          const err=make('div','ai-status err','Paste some lyrics above first.');
+          resWrap.append(err);
+          return;
+        }
+        renderPreview(resWrap,{title:'',bpm:0,key:'',sections:secs},null);
+      },'btn primary'));
+      body.append(ta,act,resWrap);
+      return;
+    }
+
+    // TAB 1: EXTRACT LYRICS FROM MP3/WAV OR YOUTUBE VIA GEMINI
+    if(!cfg.apiKey){
+      const warn=make('div','ai-box');
+      warn.append(
+        make('strong','','Step 1: Add your free Gemini API Key'),
+        make('p','help','BarForge Studio stays 100% free with zero backend tracking by letting you use your own Gemini API key directly from your device.')
+      );
+      const act=make('div','actions');
+      act.append(button('Set Gemini API Key →',()=>{curTab='key';renderBody()},'btn primary'));
+      warn.append(act);
+      body.append(warn);
+    }
+
+    const srcCard=make('div','ai-box');
+    const curBeat=song().beat;
+    const loadedLocal=beatBlobCache.get(song().id);
+    const hasLoadedAudio=Boolean(curBeat && curBeat.type==='local' && loadedLocal?.file);
+    const hasLoadedYt=Boolean(curBeat && curBeat.type==='youtube' && curBeat.url);
+
+    srcCard.append(make('strong','','Choose Audio File or YouTube Link'));
+    srcCard.append(make('p','help','Upload an MP3, WAV, M4A, OGG, or FLAC track (or paste a public YouTube link). Gemini listens to the vocals and automatically splits them into Verse, Hook, Chorus, and Bridge.'));
+
+    const fileRow=make('div','actions');
+    const fileInp=make('input');
+    fileInp.type='file';
+    fileInp.accept='audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm';
+    fileInp.hidden=true;
+    const fileLabel=make('span','stats',
+      pickedFile
+        ? `Selected: ${pickedFile.name} (${(pickedFile.size/1024/1024).toFixed(1)} MB)`
+        : hasLoadedAudio
+          ? `Using Beat Deck audio: ${curBeat.title}`
+          : 'No file selected'
+    );
+    const pickBtn=button('Choose MP3 / WAV…',()=>fileInp.click(),'btn sm');
+    fileInp.onchange=()=>{
+      const f=fileInp.files?.[0];
+      if(f){
+        pickedFile=f;
+        ytInp.value='';
+        fileLabel.textContent=`Selected: ${f.name} (${(f.size/1024/1024).toFixed(1)} MB)`;
+      }
+    };
+    fileRow.append(pickBtn,fileInp,fileLabel);
+
+    const ytLab=make('label','fieldlabel','Or paste a public YouTube link');
+    const ytInp=make('input','field');
+    ytInp.type='url';
+    ytInp.placeholder='https://www.youtube.com/watch?v=…';
+    ytInp.value=(!pickedFile && hasLoadedYt)?curBeat.url:'';
+    ytInp.oninput=()=>{
+      if(ytInp.value.trim()){
+        pickedFile=null;
+        fileLabel.textContent='Using YouTube link below';
+      }
+    };
+
+    const note=make('p','help','Note: SoundCloud links can be played in the Beat Deck, while AI lyric extraction supports local MP3/WAV/M4A/OGG/FLAC files and public YouTube links.');
+    srcCard.append(fileRow,ytLab,ytInp,note);
+
+    const statusBox=make('div','ai-status');
+    statusBox.hidden=true;
+    const previewBox=make('div');
+
+    const runBtn=button('Extract & Section Lyrics',async()=>{
+      const freshCfg=loadGeminiConfig();
+      if(!freshCfg.apiKey){
+        curTab='key';
+        renderBody();
+        return;
+      }
+
+      const ytUrl=ytInp.value.trim();
+      let targetFile=pickedFile;
+      let targetName=pickedFile?.name||'';
+      let targetMime=pickedFile?.type||'';
+
+      if(!targetFile && !ytUrl && curBeat && curBeat.type==='local'){
+        const loaded=await loadBeatBlob(song().id);
+        if(loaded?.file){
+          targetFile=loaded.file;
+          targetName=loaded.name||curBeat.fileName||curBeat.title;
+          targetMime=loaded.mimeType||curBeat.mimeType||'';
+        }
+      }
+
+      if(!targetFile && !ytUrl){
+        statusBox.className='ai-status err';
+        statusBox.textContent='Pick an MP3/WAV file or paste a public YouTube link first.';
+        statusBox.hidden=false;
+        return;
+      }
+
+      runBtn.disabled=true;
+      previewBox.replaceChildren();
+      statusBox.className='ai-status';
+      statusBox.textContent='Connecting to Gemini…';
+      statusBox.hidden=false;
+
+      try{
+        const res=await extractLyricsWithGemini({
+          apiKey:freshCfg.apiKey,
+          model:freshCfg.model,
+          file:targetFile,
+          fileName:targetName,
+          mimeType:targetMime,
+          youtubeUrl:targetFile?'':ytUrl,
+          onProgress:msg=>{statusBox.textContent=msg}
+        });
+        lastResult=res;
+        lastSourceMeta=targetFile
+          ? {file:targetFile,title:targetName.replace(/\.[^.]+$/,'')}
+          : {youtubeUrl:ytUrl,title:res.title||'YouTube Track'};
+        statusBox.hidden=true;
+        renderPreview(previewBox,res,lastSourceMeta);
+      }catch(err){
+        statusBox.className='ai-status err';
+        statusBox.textContent=err?.message||'Could not extract lyrics.';
+        statusBox.hidden=false;
+      }finally{
+        runBtn.disabled=false;
+      }
+    },'btn primary');
+
+    const actRow=make('div','actions');
+    actRow.append(runBtn);
+    if(cfg.apiKey){
+      actRow.append(button(`Key ✓ (${cfg.model})`,()=>{curTab='key';renderBody()},'btn'));
+    }
+
+    body.append(srcCard,actRow,statusBox,previewBox);
+    if(lastResult) renderPreview(previewBox,lastResult,lastSourceMeta);
+  }
+
+  renderBody();
+}
+
+$('aiLyricsBtn').onclick=()=>openAiLyricsDialog('extract');
+$('beatExtractBtn').onclick=()=>openAiLyricsDialog('extract');
+
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
@@ -3002,11 +4603,20 @@ document.addEventListener('keydown',e=>{
   } else if(e.altKey && e.key.toLowerCase()==='h'){
     e.preventDefault();
     $('hlToggle').click();
+  } else if(e.altKey && e.key.toLowerCase()==='b'){
+    e.preventDefault();
+    setBeatDeckOpen(!beatDeckOpen);
+  } else if(e.altKey && e.key.toLowerCase()==='p'){
+    if(beatAudioEl.src){
+      e.preventDefault();
+      $('beatPlayBtn').click();
+    }
   }
 });
 
 /* ==================== BOOT ==================== */
 render();
+if(song().beat) setBeatDeckOpen(true);
 if(DESKTOP || storageOk) save(true);
 
 </script>

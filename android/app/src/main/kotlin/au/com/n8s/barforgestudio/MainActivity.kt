@@ -104,9 +104,11 @@ class MainActivity : ComponentActivity() {
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            @Suppress("DEPRECATION")
+            databaseEnabled = true
             mediaPlaybackRequiresUserGesture = false
             allowFileAccess = false
-            allowContentAccess = false
+            allowContentAccess = true
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
@@ -127,6 +129,10 @@ class MainActivity : ComponentActivity() {
                 view: WebView,
                 request: WebResourceRequest
             ): Boolean {
+                // Allow embedded YouTube & SoundCloud iframes to load inside the Beat Deck
+                if (!request.isForMainFrame) {
+                    return false
+                }
                 val url = request.url
                 if (url.scheme == "barforge" && url.host == "share") {
                     val text = url.getQueryParameter("text").orEmpty()
@@ -154,7 +160,18 @@ class MainActivity : ComponentActivity() {
             ): Boolean {
                 pendingFileChooserCallback?.onReceiveValue(null)
                 pendingFileChooserCallback = filePathCallback
-                openDocumentLauncher.launch(arrayOf("text/*", "application/json", "*/*"))
+                val accepts = fileChooserParams?.acceptTypes.orEmpty()
+                val wantsAudio = accepts.any {
+                    it.contains("audio", ignoreCase = true) ||
+                        it.contains(".mp3", ignoreCase = true) ||
+                        it.contains(".wav", ignoreCase = true)
+                }
+                val mimeTypes = if (wantsAudio) {
+                    arrayOf("audio/*", "*/*")
+                } else {
+                    arrayOf("text/*", "application/json", "*/*")
+                }
+                openDocumentLauncher.launch(mimeTypes)
                 return true
             }
         }

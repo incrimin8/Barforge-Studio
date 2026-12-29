@@ -1,6 +1,6 @@
 # BarForge Studio
 
-**All-in-one offline lyric workbench, phonetic rhyme studio, and portable Windows desktop app.**
+**All-in-one offline-first lyric workbench, phonetic rhyme studio, built-in beat player, and BYOK Gemini AI lyric extractor.**
 https://barforge-studio.web.app/ - Firebase web app version
 
 Built by **[n8s.com.au](https://n8s.com.au)**.
@@ -10,6 +10,8 @@ Built by **[n8s.com.au](https://n8s.com.au)**.
 ## Features
 
 - **Full Song Sheet Canvas** — Write Verse, Pre-Chorus, Hook, Chorus, Bridge, Outro, or custom sections stacked on one page or in Single Focus mode, with drag-free reorder, collapse, duplicate, and quick-add controls.
+- **Built-in Beat & Instrumental Deck** — Upload local **MP3, WAV, M4A, OGG, or FLAC** beats to play 100% offline while writing, complete with **A–B section looping**, playback speed (`0.75×`–`1.25×`), volume control, per-song IndexedDB persistence, and client-side **Auto-BPM Detection**. Or paste a **YouTube** or **SoundCloud** instrumental link to play inline in a compact mini-player.
+- **AI Lyrics Extraction & Auto-Sectioning (Bring Your Own Gemini Key)** — Upload an MP3/WAV track or paste a public YouTube link and let Gemini listen, transcribe vocals bar-by-bar, detect BPM/key, and split everything into Verse, Pre-Chorus, Hook, Chorus, Bridge, and Outro. Your Gemini API key stays strictly on your device. Also includes a **100% Offline Auto-Sectioner** for raw pasted lyrics (no API key required).
 - **Live Syllable Counter & Cadence Meter** — Every bar displays its bar number, live syllable count, and target-syllable cadence highlighting. Click any word to inspect syllables or **Shift+Click** (or use **Tune syl**) to override how you pronounce bent words and slang across all your songs.
 - **105,412-Word Offline Phonetic Rhyme Studio** — Instant **Perfect**, **Near**, **Family**, **Phrases**, and **Starts With** (alliteration) matches filtered by syllable count (`All`, `1`, `2`, `3`, `4+`), plus live end-rhyme and internal-rhyme color highlighting right inside the editor.
 - **Songwriter Thesaurus & Mood Packs** — Vivid swaps, imagery/metaphors, contrasts, and themed songwriting mood packs with syllable counts on every chip.
@@ -41,8 +43,8 @@ Open **`barforge-studio.html`** directly in any modern browser (desktop or mobil
 
 ### Option 3: Android App (`BarForge-Studio.apk` / Play Store `.aab`)
 
-- Install **`dist/BarForge-Studio.apk`** directly on Android 7.0+ (API 24+) devices, or build a signed **`dist/BarForge-Studio.aab`** for Google Play Console (`au.com.n8s.barforgestudio`).
-- 100% offline with zero internet permissions required, native Android Share Sheet, native file Save/Import (`.txt`, `.md`, `.json`), and edge-to-edge layout.
+- Install **`dist/BarForge-Studio.apk`** directly on Android 7.0+ (API 24+) devices, or upload the signed **`dist/BarForge-Studio.aab`** (`v1.1.0`, `versionCode 2`) for Google Play Console (`au.com.n8s.barforgestudio`).
+- Offline-first writing room, 105k rhyme studio, local MP3/WAV beat player, native Android Share Sheet, and native Storage Access Framework Save/Import (`.txt`, `.md`, `.json`, audio), plus optional YouTube/SoundCloud embeds and BYOK Gemini AI lyric extraction.
 
 ---
 
@@ -53,6 +55,8 @@ Open **`barforge-studio.html`** directly in any modern browser (desktop or mobil
 | `Ctrl + K` | Focus Rhyme Studio search |
 | `Ctrl + Shift + E` | Open Full Lyrics & Export dialog |
 | `Alt + M` | Toggle BPM Metronome |
+| `Alt + B` | Toggle Beat & Instrumental Deck |
+| `Alt + P` | Play / Pause loaded local beat |
 | `Alt + H` | Cycle rhyme highlighting (`End` → `All` → `Off`) |
 | `Shift + Click` on a word chip | Customize syllable count for that word |
 

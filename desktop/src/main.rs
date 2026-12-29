@@ -326,6 +326,9 @@ fn main() {
             if url.starts_with("barforge://")
                 || url.starts_with("http://barforge.localhost")
                 || url.starts_with("https://barforge.localhost")
+                || url.starts_with("https://www.youtube.com/embed/")
+                || url.starts_with("https://www.youtube-nocookie.com/embed/")
+                || url.starts_with("https://w.soundcloud.com/player/")
                 || url == "about:blank"
             {
                 true
