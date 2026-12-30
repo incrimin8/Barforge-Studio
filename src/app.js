@@ -2822,7 +2822,7 @@ function loadGeminiConfig(){
     if(raw){
       const cfg=JSON.parse(raw);
       return {
-        apiKey:typeof cfg.apiKey==='string'?cfg.apiKey.trim():'',
+        apiKey:typeof cfg.apiKey==='string'?cfg.apiKey.replace(/\s+/g,''):'',
         model:typeof cfg.model==='string'&&cfg.model?cfg.model:GEMINI_DEFAULT_MODEL
       };
     }
@@ -2833,7 +2833,7 @@ function loadGeminiConfig(){
 function saveGeminiConfig(cfg){
   try{
     localStorage.setItem(KEY_GEMINI,JSON.stringify({
-      apiKey:String(cfg.apiKey||'').trim(),
+      apiKey:String(cfg.apiKey||'').replace(/\s+/g,''),
       model:String(cfg.model||GEMINI_DEFAULT_MODEL)
     }));
     return true;
@@ -2920,7 +2920,8 @@ async function deleteGeminiFile(apiKey,fileName){
 function formatGeminiError(status,bodyText){
   let detail='';
   try{
-    const parsed=JSON.parse(bodyText);
+    const raw=JSON.parse(bodyText);
+    const parsed=Array.isArray(raw)?raw[0]:raw;
     detail=parsed?.error?.message||parsed?.message||'';
   }catch{detail=String(bodyText||'').slice(0,180)}
   if(status===400) return `Gemini rejected the request${detail?': '+detail:'. Check the audio file or YouTube URL.'}`;
@@ -3022,8 +3023,7 @@ async function extractLyricsWithGemini({apiKey,model,file,fileName,mimeType,yout
       method:'POST',
       headers:{
         'x-goog-api-key':apiKey,
-        'Content-Type':'application/json',
-        'Api-Revision':'2026-05-20'
+        'Content-Type':'application/json'
       },
       body:JSON.stringify(body)
     });
