@@ -3924,7 +3924,13 @@ beatDeckEl.addEventListener('drop',async e=>{
 
 /* ==================== GEMINI BYOK AI LYRICS EXTRACTION & AUTO-SECTIONING ==================== */
 const KEY_GEMINI='totzy.barforge.gemini.1';
-const GEMINI_DEFAULT_MODEL='gemini-helium';
+const GEMINI_DEFAULT_MODEL='gemini-4-hydrogen';
+const GEMINI_MODELS=[
+  ['gemini-4-hydrogen','Gemini 4 Hydrogen (Recommended · Free Tier)'],
+  ['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (Fastest · Free Tier)'],
+  ['gemini-3.8-flash','Gemini 3.8 Flash (Free Tier)'],
+  ['gemini-4-neon','Gemini 4 Neon (Paid Tier)']
+];
 const GEMINI_INLINE_MAX_BYTES=14*1024*1024; // 14 MB raw (~18.7 MB base64, safely under 20 MB inline limit)
 
 function loadGeminiConfig(){
@@ -3932,9 +3938,11 @@ function loadGeminiConfig(){
     const raw=localStorage.getItem(KEY_GEMINI);
     if(raw){
       const cfg=JSON.parse(raw);
+      let model=typeof cfg.model==='string'&&cfg.model?cfg.model:GEMINI_DEFAULT_MODEL;
+      if(model==='gemini-helium') model=GEMINI_DEFAULT_MODEL;
       return {
         apiKey:typeof cfg.apiKey==='string'?cfg.apiKey.replace(/\s+/g,''):'',
-        model:typeof cfg.model==='string'&&cfg.model?cfg.model:GEMINI_DEFAULT_MODEL
+        model
       };
     }
   }catch{}
@@ -4028,7 +4036,7 @@ async function deleteGeminiFile(apiKey,fileName){
   }catch{}
 }
 
-function formatGeminiError(status,bodyText){
+function formatGeminiError(status,bodyText,ctx={}){
   let detail='';
   try{
     const raw=JSON.parse(bodyText);
@@ -4036,9 +4044,39 @@ function formatGeminiError(status,bodyText){
     detail=parsed?.error?.message||parsed?.message||'';
   }catch{detail=String(bodyText||'').slice(0,180)}
   if(status===400) return `Gemini rejected the request${detail?': '+detail:'. Check the audio file or YouTube URL.'}`;
-  if(status===401||status===403) return `Invalid or unauthorized Gemini API key${detail?' ('+detail+')':''}. Double-check your key in Google AI Studio.`;
+  if(status===401) return `Invalid Gemini API key${detail?' ('+detail+')':''}. Double-check your key in Google AI Studio.`;
+  if(status===403){
+    if(ctx.isYoutube){
+      return `Permission denied${detail?' ('+detail+')':''}. YouTube Music auto-generated "Topic" tracks, copyright/region-restricted, age-restricted, or unlisted videos are often blocked from Gemini URL access — try uploading the MP3/WAV/M4A file directly, or use "Test Key" in the Gemini API Key tab to verify your key.`;
+    }
+    return `Permission denied${detail?' ('+detail+')':''}. Make sure you selected a Free Tier model (e.g. Gemini 4 Hydrogen or Gemini 3.5 Flash-Lite), or check your project in Google AI Studio.`;
+  }
   if(status===429) return 'Gemini API rate limit or quota reached. Wait a moment or check your Google AI Studio quota.';
   return `Gemini API error (${status})${detail?': '+detail:''}`;
+}
+
+async function testGeminiApiKey(apiKey,model){
+  const cleanKey=String(apiKey||'').replace(/\s+/g,'');
+  if(!cleanKey) throw new Error('Paste your Gemini API key first.');
+  const res=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{
+    method:'POST',
+    headers:{
+      'x-goog-api-key':cleanKey,
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify({
+      model:model||GEMINI_DEFAULT_MODEL,
+      store:false,
+      input:'Reply with only the word OK.'
+    })
+  });
+  if(!res.ok){
+    const errTxt=await res.text().catch(()=>'');
+    throw new Error(formatGeminiError(res.status,errTxt,{isYoutube:false}));
+  }
+  const json=await res.json();
+  const reply=extractInteractionText(json).trim()||'OK';
+  return reply;
 }
 
 function extractInteractionText(respJson){
@@ -4083,7 +4121,7 @@ async function extractLyricsWithGemini({apiKey,model,file,fileName,mimeType,yout
     } else if(youtubeUrl){
       const ytId=parseYouTubeId(youtubeUrl);
       if(!ytId) throw new Error('Enter a valid public YouTube link.');
-      mediaPart={type:'video',uri:`https://www.youtube.com/watch?v=${ytId}`,mime_type:'video/mp4'};
+      mediaPart={type:'video',uri:`https://www.youtube.com/watch?v=${ytId}`};
     } else {
       throw new Error('Choose an MP3/WAV file or paste a YouTube link.');
     }
@@ -4141,7 +4179,7 @@ async function extractLyricsWithGemini({apiKey,model,file,fileName,mimeType,yout
 
     if(!res.ok){
       const errTxt=await res.text().catch(()=>'');
-      throw new Error(formatGeminiError(res.status,errTxt));
+      throw new Error(formatGeminiError(res.status,errTxt,{isYoutube:Boolean(!file && youtubeUrl)}));
     }
 
     const json=await res.json();
@@ -4389,11 +4427,7 @@ function openAiLyricsDialog(initialTab='extract'){
 
       const modLab=make('label','fieldlabel','Gemini Model');
       const modSel=make('select');
-      [
-        ['gemini-helium','Gemini Helium (Recommended — fast & accurate)'],
-        ['gemini-4-neon','Gemini 4 Neon (Higher reasoning for dense/fast bars)'],
-        ['gemini-3.5-flash-lite','Gemini 3.5 Flash-Lite (Fastest & lowest cost)']
-      ].forEach(([val,lbl])=>{
+      GEMINI_MODELS.forEach(([val,lbl])=>{
         const o=make('option','',lbl);
         o.value=val;
         if(cfg.model===val) o.selected=true;
@@ -4403,14 +4437,35 @@ function openAiLyricsDialog(initialTab='extract'){
       const statusEl=make('div','ai-status');
       statusEl.hidden=true;
 
+      const testBtn=button('Test Key',async()=>{
+        const k=inp.value.replace(/\s+/g,'');
+        const m=modSel.value;
+        saveGeminiConfig({apiKey:k,model:m});
+        testBtn.disabled=true;
+        statusEl.className='ai-status';
+        statusEl.textContent=`Testing key with ${m}…`;
+        statusEl.hidden=false;
+        try{
+          const reply=await testGeminiApiKey(k,m);
+          statusEl.className='ai-status';
+          statusEl.textContent=`Key works with ${m}! (Gemini replied: “${reply.slice(0,40)}”)`;
+        }catch(err){
+          statusEl.className='ai-status err';
+          statusEl.textContent=err?.message||'Key test failed.';
+        }finally{
+          testBtn.disabled=false;
+        }
+      },'btn');
+
       const act=make('div','actions');
       act.append(
         button('Save Key',()=>{
-          saveGeminiConfig({apiKey:inp.value.trim(),model:modSel.value});
+          saveGeminiConfig({apiKey:inp.value.replace(/\s+/g,''),model:modSel.value});
           statusEl.className='ai-status';
           statusEl.textContent=inp.value.trim()?'Saved Gemini API key on this device.':'Cleared API key.';
           statusEl.hidden=false;
         },'btn primary'),
+        testBtn,
         button('Clear Key',()=>{
           inp.value='';
           saveGeminiConfig({apiKey:'',model:modSel.value});
